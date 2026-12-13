@@ -3,7 +3,8 @@
 // radio 1 y alto 2), así que la escala es la mitad de la medida que se quiere.
 // La ciudad entera se reduce con CITY_SCALE al colocarla.
 //
-// color: 'platform' | 'building' | 'accent' | 'orb' (ver MiniCity.css)
+// color: 'platform' | 'building' | 'accent' | 'orb' | 'red' | 'yellow' | 'green'
+// (ver MiniCityBase.css)
 // solid: true = el visitante choca con la pieza (ver CityColliders).
 import { CITY_PLATFORM_TOP as PLATFORM_TOP } from '../constants.js'
 
@@ -380,8 +381,148 @@ const VOICE_AGENT = {
   ],
 }
 
+// Reporte Conteo Vehicular AI (a la izquierda, entrada hacia +X): una cámara
+// alta como torre central, y cerca de la entrada una intersección con
+// semáforo, cruce peatonal y autos, cada uno dentro de su recuadro de detección.
+const flat = (id, color, [x, z], [halfX, halfZ], y = 0.02) => ({
+  id,
+  shape: 'box',
+  color,
+  position: [x, T + y, z],
+  rotation: ZERO,
+  scale: [halfX, 0.02, halfZ],
+})
+
+// Auto visto desde arriba: cuerpo, cabina y un recuadro de detección en el piso.
+// `along` = 'x' o 'z' según hacia dónde mira.
+const car = (id, color, [x, z], along) => {
+  const turn = along === 'z' ? [0, Math.PI / 2, 0] : ZERO
+  const [hx, hz] = along === 'z' ? [0.5, 0.75] : [0.75, 0.5]
+  const edge = 0.025
+  return [
+    {
+      id: `${id}-body`,
+      shape: 'box',
+      color,
+      position: [x, T + 0.27, z],
+      rotation: turn,
+      scale: [0.55, 0.15, 0.28],
+    },
+    {
+      id: `${id}-cabin`,
+      shape: 'box',
+      color: 'orb',
+      position: [x + (along === 'x' ? -0.05 : 0), T + 0.49, z + (along === 'z' ? 0.05 : 0)],
+      rotation: turn,
+      scale: [0.28, 0.08, 0.22],
+    },
+    flat(`${id}-box-n`, 'accent', [x, z - hz], [hx, edge], 0.05),
+    flat(`${id}-box-s`, 'accent', [x, z + hz], [hx, edge], 0.05),
+    flat(`${id}-box-w`, 'accent', [x - hx, z], [edge, hz], 0.05),
+    flat(`${id}-box-e`, 'accent', [x + hx, z], [edge, hz], 0.05),
+  ]
+}
+
+const TRAFFIC = {
+  skip: [
+    'landmark-base',
+    'landmark-column',
+    'landmark-top',
+    'dome-1',
+    'building-2',
+    'pillar-4',
+    'orb-4',
+  ],
+  parts: [
+    // Cámara: base, poste alto, cuerpo que mira hacia la intersección y lente.
+    {
+      id: 'cam-base',
+      shape: 'cylinder',
+      color: 'platform',
+      position: [0, T + 0.25, 0],
+      rotation: ZERO,
+      scale: [1.4, 0.25, 1.4],
+      solid: true,
+    },
+    {
+      id: 'cam-pole',
+      shape: 'cylinder',
+      color: 'building',
+      position: [0, 5.85, 0],
+      rotation: ZERO,
+      scale: [0.2, 5.05, 0.2],
+      solid: true,
+    },
+    {
+      id: 'cam-body',
+      shape: 'box',
+      color: 'accent',
+      position: [0.4, 11.3, 0],
+      rotation: ZERO,
+      scale: [1.1, 0.55, 0.6],
+    },
+    {
+      id: 'cam-lens',
+      shape: 'cylinder',
+      color: 'platform',
+      position: [1.6, 11.3, 0],
+      rotation: [0, 0, Math.PI / 2],
+      scale: [0.4, 0.2, 0.4],
+    },
+    {
+      id: 'cam-eye',
+      shape: 'sphere',
+      color: 'orb',
+      position: [1.85, 11.3, 0],
+      rotation: ZERO,
+      scale: [0.22, 0.22, 0.22],
+    },
+    // Intersección: calle de la entrada, calle que la cruza, rayas y cruce peatonal.
+    flat('road-x', 'building', [5.9, 0], [4.1, 1.2]),
+    flat('road-z', 'building', [5.5, 0], [1.2, 4]),
+    ...[9.2, 8.2, 3.6, 2.8].map((x) => flat(`dash-x-${x}`, 'orb', [x, 0], [0.25, 0.04], 0.05)),
+    ...[-3.2, -2.2, 2.2, 3.2].map((z) => flat(`dash-z-${z}`, 'orb', [5.5, z], [0.04, 0.25], 0.05)),
+    ...[-0.8, -0.4, 0, 0.4, 0.8].map((z) => flat(`zebra-${z}`, 'orb', [7.9, z], [0.15, 0.1], 0.05)),
+    // Semáforo en una esquina: poste, caja y tres luces.
+    {
+      id: 'light-pole',
+      shape: 'cylinder',
+      color: 'building',
+      position: [6.9, T + 1.6, -1.8],
+      rotation: ZERO,
+      scale: [0.08, 1.6, 0.08],
+      solid: true,
+    },
+    {
+      id: 'light-box',
+      shape: 'box',
+      color: 'platform',
+      position: [6.9, T + 3.5, -1.8],
+      rotation: ZERO,
+      scale: [0.22, 0.6, 0.22],
+    },
+    ...[
+      ['red', 3.8],
+      ['yellow', 3.5],
+      ['green', 3.2],
+    ].map(([name, y]) => ({
+      id: `light-${name}`,
+      shape: 'sphere',
+      color: name,
+      position: [7.1, T + y, -1.8],
+      rotation: ZERO,
+      scale: [0.14, 0.14, 0.14],
+    })),
+    // Autos: uno en la calle de la entrada, uno cruzando y uno más lejos.
+    ...car('car-a', 'accent', [8.6, -0.5], 'x'),
+    ...car('car-b', 'orb', [5.5, 2.3], 'z'),
+    ...car('car-c', 'accent', [3.1, 0.5], 'x'),
+  ],
+}
+
 const CITY_EXTRAS = {
   'app-conductores': CONDUCTORES,
+  'conteo-vehicular': TRAFFIC,
   'collections-voice-agent': VOICE_AGENT,
 }
 
