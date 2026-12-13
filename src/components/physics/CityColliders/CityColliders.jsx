@@ -13,7 +13,7 @@ import {
   WALKWAY_HALF_WIDTH,
   WALKWAY_LENGTH,
 } from '../../../constants.js'
-import { CITY_PARTS } from '../../../data/cityParts.js'
+import { partsFor } from '../../../data/cityParts.js'
 import { PROJECTS, sideSign } from '../../../data/projects.js'
 
 const WALL = 0.3 // media anchura de las paredes
@@ -26,14 +26,15 @@ const WALKWAY_OVERLAP = 1
 
 // Lo que el visitante toca dentro de una ciudad, en medidas ya escaladas. Los
 // args de los colliders son la MITAD de cada medida.
-const SOLID_PARTS = CITY_PARTS.filter((part) => part.solid).map(
-  ({ id, shape, position, scale }) => ({
-    id,
-    shape,
-    position: position.map((value) => value * CITY_SCALE),
-    scale: scale.map((value) => value * CITY_SCALE),
-  }),
-)
+const solidPartsOf = (projectId) =>
+  partsFor(projectId)
+    .filter((part) => part.solid)
+    .map(({ id, shape, position, scale }) => ({
+      id,
+      shape,
+      position: position.map((value) => value * CITY_SCALE),
+      scale: scale.map((value) => value * CITY_SCALE),
+    }))
 
 function PartCollider({ shape, position, scale }) {
   if (shape === 'box') return <CuboidCollider args={scale} position={position} />
@@ -90,7 +91,7 @@ export default function CityColliders() {
             position={[0, floorHalf, 0]}
           />
           <RingWall toRoad={toRoad} />
-          {SOLID_PARTS.map(({ id: partId, ...part }) => (
+          {solidPartsOf(id).map(({ id: partId, ...part }) => (
             <PartCollider key={partId} {...part} />
           ))}
         </RigidBody>

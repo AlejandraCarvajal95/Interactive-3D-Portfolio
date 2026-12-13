@@ -130,3 +130,142 @@ export const CITY_PARTS = [
     scale: [0.6, 0.6, 0.6],
   },
 ]
+
+// Lo propio de cada ciudad, encima de la base compartida. `skip` quita piezas de
+// la base (por id) y `parts` agrega las nuevas. Las medidas son las de la ciudad
+// de la izquierda, cuya entrada queda hacia +X.
+const T = PLATFORM_TOP
+
+// App Conductores: un pin de mapa como torre central, monedas de la billetera,
+// un teléfono, dos faroles en la entrada y el lugar donde va estacionado el auto.
+const coins = (id, [x, z], radius, count) =>
+  Array.from({ length: count }, (_, i) => ({
+    id: `${id}-${i}`,
+    shape: 'cylinder',
+    color: i % 2 ? 'platform' : 'accent',
+    position: [x, T + 0.15 + i * 0.3, z],
+    rotation: ZERO,
+    scale: [radius, 0.15, radius],
+    solid: true,
+  }))
+
+const lamp = (id, [x, z]) => [
+  {
+    id: `${id}-pole`,
+    shape: 'cylinder',
+    color: 'building',
+    position: [x, T + 1.2, z],
+    rotation: ZERO,
+    scale: [0.07, 1.2, 0.07],
+  },
+  {
+    id: `${id}-bulb`,
+    shape: 'sphere',
+    color: 'orb',
+    position: [x, T + 2.5, z],
+    rotation: ZERO,
+    scale: [0.24, 0.24, 0.24],
+  },
+]
+
+const PIN_HEAD_Y = 13 // sobre los edificios, para que se vea desde lejos
+
+const CONDUCTORES = {
+  // La torre central y la cúpula que taparía la entrada.
+  skip: ['landmark-base', 'landmark-column', 'landmark-top', 'dome-1'],
+  parts: [
+    // Pin de mapa: base, columna, cabeza redonda, punta (cono al revés) y un
+    // punto blanco hacia la entrada.
+    {
+      id: 'pin-base',
+      shape: 'cylinder',
+      color: 'platform',
+      position: [0, T + 0.25, 0],
+      rotation: ZERO,
+      scale: [1.4, 0.25, 1.4],
+      solid: true,
+    },
+    {
+      id: 'pin-column',
+      shape: 'cylinder',
+      color: 'accent',
+      position: [0, 5.85, 0],
+      rotation: ZERO,
+      scale: [0.22, 5.05, 0.22],
+      solid: true,
+    },
+    {
+      id: 'pin-head',
+      shape: 'sphere',
+      color: 'accent',
+      position: [0, PIN_HEAD_Y, 0],
+      rotation: ZERO,
+      scale: [1.3, 1.3, 1.3],
+    },
+    {
+      id: 'pin-tip',
+      shape: 'cone',
+      color: 'accent',
+      position: [0, PIN_HEAD_Y - 0.9, 0],
+      rotation: [Math.PI, 0, 0],
+      scale: [1.2, 1.2, 1.2],
+    },
+    {
+      id: 'pin-dot',
+      shape: 'sphere',
+      color: 'orb',
+      position: [0.8, PIN_HEAD_Y, 0],
+      rotation: ZERO,
+      scale: [0.55, 0.55, 0.55],
+    },
+    // Billetera: dos pilas de monedas de distinto tamaño.
+    ...coins('coins-a', [7, -3], 0.8, 5),
+    ...coins('coins-b', [7.8, -4.6], 0.55, 3),
+    // Teléfono: cuerpo oscuro y pantalla de acento, de cara a la entrada.
+    {
+      id: 'phone-body',
+      shape: 'box',
+      color: 'platform',
+      position: [-7, T + 1.7, 0.5],
+      rotation: ZERO,
+      scale: [0.15, 1.7, 0.8],
+      solid: true,
+    },
+    {
+      id: 'phone-screen',
+      shape: 'box',
+      color: 'accent',
+      position: [-6.84, T + 1.7, 0.5],
+      rotation: ZERO,
+      scale: [0.02, 1.5, 0.65],
+    },
+    // Faroles a los lados de la entrada.
+    ...lamp('lamp-a', [8.6, 2.5]),
+    ...lamp('lamp-b', [8.6, -2.5]),
+    // Estacionamiento del auto: una marca de acento con un fondo oscuro encima.
+    {
+      id: 'parking-line',
+      shape: 'box',
+      color: 'accent',
+      position: [5.6, T + 0.02, 0.4],
+      rotation: ZERO,
+      scale: [2, 0.02, 1.15],
+    },
+    {
+      id: 'parking-floor',
+      shape: 'box',
+      color: 'platform',
+      position: [5.6, T + 0.04, 0.4],
+      rotation: ZERO,
+      scale: [1.9, 0.02, 1.05],
+    },
+  ],
+}
+
+const CITY_EXTRAS = { 'app-conductores': CONDUCTORES }
+
+// Todas las piezas de una ciudad: la base compartida más lo propio del proyecto.
+export function partsFor(projectId) {
+  const { skip = [], parts = [] } = CITY_EXTRAS[projectId] ?? {}
+  return [...CITY_PARTS.filter(({ id }) => !skip.includes(id)), ...parts]
+}
