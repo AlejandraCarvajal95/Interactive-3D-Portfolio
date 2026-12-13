@@ -18,11 +18,13 @@ import GlassFrames from './components/glass/GlassFrames/GlassFrames.jsx'
 import SoftAmbient from './components/lights/SoftAmbient/SoftAmbient.jsx'
 import SunLight from './components/lights/SunLight/SunLight.jsx'
 import MiniCities from './components/mini-cities/MiniCities/MiniCities.jsx'
+import CityColliders from './components/physics/CityColliders/CityColliders.jsx'
 import RoadColliders from './components/physics/RoadColliders/RoadColliders.jsx'
 import StationSensors from './components/physics/StationSensors/StationSensors.jsx'
 import Walker from './components/physics/Walker/Walker.jsx'
 import HelpCard from './components/ui/HelpCard/HelpCard.jsx'
 import { KEYBOARD_MAP } from './data/controls.js'
+import { PROJECT_BY_ID } from './data/projects.js'
 import { IS_DEBUG, SHOW_PHYSICS, SHOW_STATS } from './utils/debug.js'
 import './App.css'
 
@@ -37,6 +39,14 @@ export default function App() {
     (id) => setActiveId((current) => (current === id ? null : current)),
     [],
   )
+  // Panel que la cámara está enfocando (clic en el cristal). Un clic más o
+  // moverse lo suelta y la cámara vuelve sola.
+  const [focusedId, setFocusedId] = useState(null)
+  const handleToggle = useCallback(
+    (id) => setFocusedId((current) => (current === id ? null : id)),
+    [],
+  )
+  const handleLeaveFocus = useCallback(() => setFocusedId(null), [])
 
   return (
     <div className="app">
@@ -71,7 +81,7 @@ export default function App() {
           <Road />
           <MiniCities />
           <Suspense fallback={null}>
-            <GlassFrames activeId={activeId} />
+            <GlassFrames activeId={activeId} onToggle={handleToggle} />
             <GlassBubbles />
             <MatcapBeads />
             <PortfolioTitle />
@@ -80,8 +90,13 @@ export default function App() {
           <Suspense fallback={null}>
             <Physics debug={SHOW_PHYSICS}>
               <RoadColliders />
+              <CityColliders />
               <StationSensors onEnter={handleEnter} onExit={handleExit} />
-              <Walker followCamera={!IS_DEBUG} />
+              <Walker
+                followCamera={!IS_DEBUG}
+                focusProject={focusedId ? PROJECT_BY_ID[focusedId] : null}
+                onLeaveFocus={handleLeaveFocus}
+              />
             </Physics>
           </Suspense>
         </Canvas>
