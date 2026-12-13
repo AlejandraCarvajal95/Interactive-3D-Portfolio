@@ -15,26 +15,45 @@ export const WATER_SIZE = 500
 export const WATER_Y = -0.15
 
 // Mini-ciudades: las medidas de index2.html (plataforma de radio 10) se reducen
-// a esta escala para que quepan junto a la carretera.
-export const CITY_SCALE = 0.4
+// a esta escala. Son lo bastante grandes para entrar y caminar entre los
+// edificios.
+export const CITY_SCALE = 0.8
+export const CITY_RADIUS = CITY_SCALE * 10 // radio de la plataforma
+export const CITY_PLATFORM_TOP = 0.3 // alto de la plataforma, sin escalar
+// Superficie de la carretera. La ciudad se baja para que su plataforma quede a
+// esta misma altura y se pueda caminar de una a otra sin escalón.
+export const ROAD_TOP = ROAD_Y + ROAD_THICKNESS / 2
+export const CITY_Y = ROAD_TOP - CITY_PLATFORM_TOP * CITY_SCALE
 
-// Estaciones: cada proyecto tiene una mini-ciudad a un lado de la carretera y,
-// a su lado, un panel de cristal que hace de guía de lo que se verá en ella.
-export const CITY_X = 9
-// Panel: es el aviso de cada ciudad. Queda a un costado de ella (del lado de
-// quien viene por la carretera), justo fuera de su plataforma, para que la
-// ciudad se vea de frente. Se gira casi de cara a la carretera (FRAME_TURN, en
-// radianes, desde 0 = mirando hacia quien viene).
-export const FRAME_X = 6
-export const FRAME_Y = 2.2
+// Camino de entrada: sale del borde de la carretera hasta la plataforma de la
+// ciudad, a la altura de la carretera.
+export const WALKWAY_LENGTH = 4 // del borde de la carretera al de la plataforma
+export const WALKWAY_HALF_WIDTH = 1.4
+
+// Estaciones: cada proyecto tiene una mini-ciudad a un lado de la carretera,
+// unida a ella por su camino, y un panel de cristal en la entrada.
+export const CITY_X = ROAD_WIDTH / 2 + WALKWAY_LENGTH + CITY_RADIUS
+// Panel: la ficha de cada ciudad. Queda junto a la entrada del camino, del
+// lado de quien viene por la carretera, girado casi de cara a la carretera
+// (FRAME_TURN, en radianes, desde 0 = mirando hacia quien viene).
+export const FRAME_X = ROAD_WIDTH / 2 + 2.6
+export const FRAME_Y = 2.6
 export const FRAME_WIDTH = 5
-export const FRAME_HEIGHT = 3.2
+export const FRAME_HEIGHT = 4
 export const FRAME_DEPTH = 0.25
 export const FRAME_TURN = Math.PI / 2 - 0.3
-export const FRAME_GAP = 1 // espacio entre la plataforma y el panel
-// Distancia, a lo largo de la carretera, del centro de la ciudad al del panel.
+export const FRAME_GAP = 0.6 // espacio entre el camino y el panel
+// Distancia, a lo largo de la carretera, del centro de la ciudad (y de su
+// camino) al centro del panel.
 export const FRAME_Z_OFFSET =
-  CITY_SCALE * 10 + FRAME_GAP + (FRAME_WIDTH / 2) * Math.sin(FRAME_TURN)
+  WALKWAY_HALF_WIDTH + FRAME_GAP + (FRAME_WIDTH / 2) * Math.sin(FRAME_TURN)
+
+// Enfoque al hacer clic en un panel: la cámara se pone frente a él para leerlo
+// y, con otro clic o al moverse, vuelve sola a donde estaba el visitante.
+// La distancia se calcula para que el panel quepa en la pantalla; este margen
+// deja un poco de aire alrededor (1 = el panel toca los bordes).
+export const FOCUS_MARGIN = 1.12
+export const FOCUS_SMOOTHING = 3 // más alto = llega más rápido
 
 // Título 3D del portafolio, flotando sobre el inicio de la carretera.
 export const TITLE_TEXT = 'Interactive 3D Portfolio'
@@ -68,8 +87,8 @@ export const DRAG_SENSITIVITY = 0.004 // giro por cada píxel arrastrado
 export const LOOK_SMOOTHING = 12 // más alto = la vista sigue el giro más rápido
 
 // Estación: zona a lo largo de la carretera donde "llegas" a un proyecto.
-export const STATION_HALF_LENGTH = 7
-export const STATION_Z_OFFSET = 3 // centro de la zona, respecto al centro de la ciudad
+export const STATION_HALF_LENGTH = CITY_RADIUS + 1
+export const STATION_Z_OFFSET = 2 // centro de la zona, respecto al centro de la ciudad
 
 // Navegación: margen antes de las paredes donde el visitante se detiene solo
 // (así no empuja contra la pared y no rebota).

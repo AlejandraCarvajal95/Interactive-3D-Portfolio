@@ -4,9 +4,10 @@
 // La ciudad entera se reduce con CITY_SCALE al colocarla.
 //
 // color: 'platform' | 'building' | 'accent' | 'orb' (ver MiniCity.css)
+// solid: true = el visitante choca con la pieza (ver CityColliders).
+import { CITY_PLATFORM_TOP as PLATFORM_TOP } from '../constants.js'
 
 const ZERO = [0, 0, 0]
-const PLATFORM_TOP = 0.3
 
 // [ancho, alto, fondo, x, z]
 const BUILDINGS = [
@@ -41,6 +42,7 @@ const buildings = BUILDINGS.map(([w, h, d, x, z], i) => ({
   position: [x, PLATFORM_TOP + h / 2, z],
   rotation: ZERO,
   scale: [w / 2, h / 2, d / 2],
+  solid: true,
 }))
 
 // Antena sobre los edificios altos (9 o más).
@@ -60,6 +62,7 @@ const domes = DOMES.map(([r, x, z], i) => ({
   position: [x, PLATFORM_TOP, z],
   rotation: ZERO,
   scale: [r, r, r],
+  solid: true,
 }))
 
 const pillars = PILLARS.flatMap(([x, z], i) => {
@@ -72,6 +75,7 @@ const pillars = PILLARS.flatMap(([x, z], i) => {
       position: [x, PLATFORM_TOP + height / 2, z],
       rotation: ZERO,
       scale: [0.1, height / 2, 0.1],
+      solid: true,
     },
     {
       id: `orb-${i}`,
@@ -106,6 +110,7 @@ export const CITY_PARTS = [
     position: [0, PLATFORM_TOP + 0.25, 0],
     rotation: ZERO,
     scale: [1.2, 0.25, 1.2],
+    solid: true,
   },
   {
     id: 'landmark-column',
@@ -114,6 +119,7 @@ export const CITY_PARTS = [
     position: [0, PLATFORM_TOP + 0.5 + 1.5, 0],
     rotation: ZERO,
     scale: [0.5, 1.5, 0.5],
+    solid: true,
   },
   {
     id: 'landmark-top',

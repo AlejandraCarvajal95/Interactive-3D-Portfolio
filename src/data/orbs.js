@@ -3,35 +3,32 @@
 // tamaños, bien separadas entre sí y evitando la carretera, las mini-ciudades,
 // los paneles de cristal y el título 3D.
 import {
-  CITY_SCALE,
+  CITY_RADIUS,
   FRAME_HEIGHT,
   FRAME_WIDTH,
-  FRAME_X,
   FRAME_Y,
-  FRAME_Z_OFFSET,
   NAV_MIN_Z,
   TITLE_HALF_WIDTH,
   TITLE_POSITION,
 } from '../constants.js'
 import { createRandom } from '../utils/random.js'
-import { PROJECTS, sideSign } from './projects.js'
+import { PROJECTS } from './projects.js'
 
 // Volumen donde se reparten (ancho a cada lado de la carretera, alto y largo).
 const MIN_X = 2.8 // lo más cerca del centro de la carretera
-const MAX_X = 16
+const MAX_X = 26
 const MIN_Y = 1
 const MAX_Y = 12
 const NEAR_Z = -2
 const FAR_Z = NAV_MIN_Z // hasta donde llega el recorrido
 
-const CITY_RADIUS = CITY_SCALE * 10 // radio de la plataforma de cada ciudad
-const CITY_MAX_Y = 8 // por debajo de esta altura no se pone nada sobre una ciudad
+const CITY_MAX_Y = 13 // por debajo de esta altura no se pone nada sobre una ciudad
 const TITLE = { halfHeight: 2.5, halfDepth: 2.5 }
 
 // Centro de cada panel, para no poner nada dentro.
-const PANEL_CENTERS = PROJECTS.map(({ side, z }) => [
-  sideSign(side) * FRAME_X,
-  z + FRAME_Z_OFFSET,
+const PANEL_CENTERS = PROJECTS.map(({ framePosition }) => [
+  framePosition[0],
+  framePosition[2],
 ])
 
 function overlapsPanel(x, y, z, radius) {
