@@ -262,7 +262,128 @@ const CONDUCTORES = {
   ],
 }
 
-const CITY_EXTRAS = { 'app-conductores': CONDUCTORES }
+// Collections Voice Agent (a la derecha: su entrada queda hacia -X): un micrófono
+// como torre central, un edificio de banco, burbujas de voz y dos faroles.
+const bubble = (id, x, y, z, radius) => ({
+  id,
+  shape: 'sphere',
+  color: 'orb',
+  position: [x, y, z],
+  rotation: ZERO,
+  scale: [radius, radius, radius],
+})
+
+const VOICE_AGENT = {
+  // La torre central y lo que estorba al banco (un edificio, su antena y un pilar).
+  skip: [
+    'landmark-base',
+    'landmark-column',
+    'landmark-top',
+    'building-6',
+    'antenna-2',
+    'pillar-1',
+    'orb-1',
+  ],
+  parts: [
+    // Micrófono: base, pie, cuerpo con una banda y cabeza redonda.
+    {
+      id: 'mic-base',
+      shape: 'cylinder',
+      color: 'platform',
+      position: [0, T + 0.25, 0],
+      rotation: ZERO,
+      scale: [1.4, 0.25, 1.4],
+      solid: true,
+    },
+    {
+      id: 'mic-stand',
+      shape: 'cylinder',
+      color: 'building',
+      position: [0, 5.1, 0],
+      rotation: ZERO,
+      scale: [0.2, 4.3, 0.2],
+      solid: true,
+    },
+    {
+      id: 'mic-body',
+      shape: 'cylinder',
+      color: 'accent',
+      position: [0, 11, 0],
+      rotation: ZERO,
+      scale: [0.8, 1.6, 0.8],
+    },
+    {
+      id: 'mic-band',
+      shape: 'cylinder',
+      color: 'platform',
+      position: [0, 10.4, 0],
+      rotation: ZERO,
+      scale: [0.86, 0.14, 0.86],
+    },
+    {
+      id: 'mic-head',
+      shape: 'sphere',
+      color: 'accent',
+      position: [0, 12.6, 0],
+      rotation: ZERO,
+      scale: [0.8, 0.8, 0.8],
+    },
+    // Burbujas de voz que salen del micrófono hacia la entrada.
+    bubble('voice-a', -1.7, 11.6, 0.4, 0.3),
+    bubble('voice-b', -2.7, 12.6, -0.5, 0.2),
+    bubble('voice-c', -3.5, 11.4, 0.7, 0.14),
+    // Banco: escalones, cuerpo, columnas al frente, techo y letrero.
+    {
+      id: 'bank-steps',
+      shape: 'box',
+      color: 'platform',
+      position: [5.5, T + 0.15, -4],
+      rotation: ZERO,
+      scale: [2.1, 0.15, 1.5],
+    },
+    {
+      id: 'bank-body',
+      shape: 'box',
+      color: 'building',
+      position: [5.7, T + 0.3 + 1, -4],
+      rotation: ZERO,
+      scale: [1.6, 1, 1.2],
+      solid: true,
+    },
+    ...[-0.9, -0.3, 0.3, 0.9].map((dz, i) => ({
+      id: `bank-column-${i}`,
+      shape: 'cylinder',
+      color: 'orb',
+      position: [4.0, T + 0.3 + 1, -4 + dz],
+      rotation: ZERO,
+      scale: [0.14, 1, 0.14],
+    })),
+    {
+      id: 'bank-roof',
+      shape: 'box',
+      color: 'platform',
+      position: [5.5, T + 0.3 + 2.15, -4],
+      rotation: ZERO,
+      scale: [2.1, 0.15, 1.5],
+    },
+    {
+      id: 'bank-sign',
+      shape: 'box',
+      color: 'accent',
+      position: [3.4, T + 0.3 + 2.15, -4],
+      rotation: ZERO,
+      scale: [0.06, 0.3, 1.2],
+    },
+    // Faroles a los lados de la entrada.
+    ...lamp('lamp-a', [-8.6, 2.5]),
+    ...lamp('lamp-b', [-8.6, -2.5]),
+  ],
+}
+
+const CITY_EXTRAS = {
+  'app-conductores': CONDUCTORES,
+  'collections-voice-agent': VOICE_AGENT,
+}
 
 // Todas las piezas de una ciudad: la base compartida más lo propio del proyecto.
 export function partsFor(projectId) {
