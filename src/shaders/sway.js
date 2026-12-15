@@ -54,6 +54,7 @@ const COPIED = [
   'map',
   'flatShading',
   'side',
+  'alphaTest',
   'transparent',
   'opacity',
   'emissive',
