@@ -12,7 +12,7 @@ import './Walkways.css'
 const THICKNESS = 0.1
 const RAIL = { width: 0.08, height: 0.12 }
 // Entra un poco en la plataforma para que no quede una rendija.
-const LENGTH = WALKWAY_LENGTH + 0.6
+const LENGTH = WALKWAY_LENGTH + 0.15 // entra apenas en la plataforma: tapa la curva del borde sin montarse encima
 const CENTER = ROAD_WIDTH / 2 + LENGTH / 2
 
 // El camino de entrada de cada ciudad: sale del borde de la carretera, a su

@@ -44,6 +44,8 @@ const EYE_OFFSET = EYE_HEIGHT - REST_Y
 const MIN_Z = NAV_MIN_Z + WALKER_RADIUS + NAV_EDGE_MARGIN
 const MAX_Z = NAV_MAX_Z - WALKER_RADIUS - NAV_EDGE_MARGIN
 const MAX_X = ROAD_WIDTH / 2 - WALKER_RADIUS - NAV_EDGE_MARGIN
+// Si el cuerpo baja tanto por debajo de la carretera, se cayó del mapa.
+const FALL_LIMIT = 3
 
 // ¿El visitante está frente a la entrada del camino de una ciudad, en el lado
 // `sign` (-1 izquierda, +1 derecha)? Ahí la pared de la carretera está abierta.
@@ -75,6 +77,8 @@ export default function Walker({
   // Hacia dónde se mira: giro a los lados (yaw) e inclinación (pitch), en
   // radianes. `view` es el giro que muestra la cámara; sigue a `look` con
   // suavizado.
+  // Último punto firme sobre la carretera, para volver si algo falla.
+  const lastSafe = useRef([0, REST_Y + 0.02, NAV_START_Z])
   const look = useRef({ yaw: 0, pitch: LOOK_START_PITCH })
   const view = useRef({ yaw: 0, pitch: LOOK_START_PITCH })
   const readInput = useNavigationInput()
@@ -142,6 +146,18 @@ export default function Walker({
     // (empujar y rebotar hacía que la cámara temblara).
     const { x, y, z } = rigidBody.translation()
     const speed = velocity.current
+
+    // Red de seguridad: si el cuerpo se cae del mapa por algún hueco, vuelve al
+    // último punto de la carretera en vez de seguir cayendo.
+    if (y < REST_Y - FALL_LIMIT) {
+      const [safeX, safeY, safeZ] = lastSafe.current
+      rigidBody.setTranslation({ x: safeX, y: safeY, z: safeZ }, true)
+      rigidBody.setLinvel({ x: 0, y: 0, z: 0 }, true)
+      speed.x = 0
+      speed.z = 0
+      return
+    }
+    if (Math.abs(x) < ROAD_WIDTH / 2 && Math.abs(y - REST_Y) < 0.5) lastSafe.current = [x, y, z]
     if ((z <= MIN_Z && speed.z < 0) || (z >= MAX_Z && speed.z > 0)) speed.z = 0
     // A los lados solo se frena sobre la carretera y fuera de la entrada de un
     // camino: por ahí se sale hacia la ciudad.

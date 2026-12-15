@@ -19,6 +19,8 @@ export const WATER_Y = -0.15
 // edificios.
 export const CITY_SCALE = 0.8
 export const CITY_RADIUS = CITY_SCALE * 10 // radio de la plataforma
+// App Conductores es la ciudad grande: hay espacio para caminar entre las figuras.
+export const CONDUCTORES_RADIUS = 12.5
 export const CITY_PLATFORM_TOP = 0.3 // alto de la plataforma, sin escalar
 // Superficie de la carretera. La ciudad se baja para que su plataforma quede a
 // esta misma altura y se pueda caminar de una a otra sin escalón.
@@ -32,7 +34,6 @@ export const WALKWAY_HALF_WIDTH = 1.4
 
 // Estaciones: cada proyecto tiene una mini-ciudad a un lado de la carretera,
 // unida a ella por su camino, y un panel de cristal en la entrada.
-export const CITY_X = ROAD_WIDTH / 2 + WALKWAY_LENGTH + CITY_RADIUS
 // Panel: la ficha de cada ciudad. Queda junto a la entrada del camino, del
 // lado de quien viene por la carretera, girado casi de cara a la carretera
 // (FRAME_TURN, en radianes, desde 0 = mirando hacia quien viene).
@@ -42,7 +43,7 @@ export const FRAME_WIDTH = 5
 export const FRAME_HEIGHT = 4
 export const FRAME_DEPTH = 0.25
 export const FRAME_TURN = Math.PI / 2 - 0.3
-export const FRAME_GAP = 0.6 // espacio entre el camino y el panel
+export const FRAME_GAP = 1.8 // espacio entre el camino y el panel (con menos, la cámara roza el panel al girar hacia el camino)
 // Distancia, a lo largo de la carretera, del centro de la ciudad (y de su
 // camino) al centro del panel.
 export const FRAME_Z_OFFSET =
@@ -87,7 +88,6 @@ export const DRAG_SENSITIVITY = 0.004 // giro por cada píxel arrastrado
 export const LOOK_SMOOTHING = 12 // más alto = la vista sigue el giro más rápido
 
 // Estación: zona a lo largo de la carretera donde "llegas" a un proyecto.
-export const STATION_HALF_LENGTH = CITY_RADIUS + 1
 export const STATION_Z_OFFSET = 2 // centro de la zona, respecto al centro de la ciudad
 
 // Navegación: margen antes de las paredes donde el visitante se detiene solo

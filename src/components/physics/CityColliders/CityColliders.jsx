@@ -6,7 +6,6 @@ import {
 } from '@react-three/rapier'
 import {
   CITY_PLATFORM_TOP,
-  CITY_RADIUS,
   CITY_SCALE,
   ROAD_TOP,
   ROAD_WIDTH,
@@ -18,9 +17,7 @@ import { PROJECTS, sideSign } from '../../../data/projects.js'
 
 const WALL = 0.3 // media anchura de las paredes
 const WALL_HALF_HEIGHT = 2
-const RING_SEGMENTS = 32 // tramos de la pared redonda del borde de la ciudad
-// Tramos del borde que se dejan abiertos frente al camino (ángulo a cada lado).
-const OPENING = Math.asin(WALKWAY_HALF_WIDTH / CITY_RADIUS) + 0.05
+const RING_SEGMENTS = 64 // tramos de la pared redonda del borde de la ciudad
 // El camino entra un poco en la plataforma para que no quede una rendija.
 const WALKWAY_OVERLAP = 1
 
@@ -45,13 +42,17 @@ function PartCollider({ shape, position, scale }) {
 
 // Pared redonda en el borde de la plataforma, abierta frente al camino. `toRoad`
 // es el ángulo (en el plano XZ) que apunta hacia la carretera.
-function RingWall({ toRoad }) {
-  const segmentHalf = (Math.PI * CITY_RADIUS) / RING_SEGMENTS + 0.05
-  const radius = CITY_RADIUS + WALL
+function RingWall({ toRoad, cityRadius }) {
+  const segmentHalf = (Math.PI * cityRadius) / RING_SEGMENTS + 0.05
+  const radius = cityRadius + WALL
   return Array.from({ length: RING_SEGMENTS }, (_, i) => {
     const angle = (i / RING_SEGMENTS) * Math.PI * 2
     const fromRoad = Math.abs(Math.atan2(Math.sin(angle - toRoad), Math.cos(angle - toRoad)))
-    if (fromRoad < OPENING + Math.PI / RING_SEGMENTS) return null
+    // Solo se omiten los tramos que caen dentro del ancho del camino; las
+    // barandas del camino cubren el resto, así que no queda ningún hueco por
+    // donde llegar al borde sin pared.
+    const lateral = radius * Math.sin(fromRoad)
+    if (fromRoad < Math.PI / 2 && lateral < WALKWAY_HALF_WIDTH + segmentHalf) return null
     return (
       <CuboidCollider
         key={i}
@@ -73,7 +74,7 @@ function RingWall({ toRoad }) {
 export default function CityColliders() {
   const floorHalf = (CITY_PLATFORM_TOP * CITY_SCALE) / 2
 
-  return PROJECTS.map(({ id, side, position }) => {
+  return PROJECTS.map(({ id, side, position, radius: cityRadius }) => {
     const sign = sideSign(side)
     // La carretera queda hacia -X en las ciudades de la derecha y hacia +X en
     // las de la izquierda.
@@ -87,10 +88,10 @@ export default function CityColliders() {
       <group key={id}>
         <RigidBody type="fixed" colliders={false} position={position}>
           <CylinderCollider
-            args={[floorHalf, CITY_RADIUS]}
+            args={[floorHalf, cityRadius]}
             position={[0, floorHalf, 0]}
           />
-          <RingWall toRoad={toRoad} />
+          <RingWall toRoad={toRoad} cityRadius={cityRadius} />
           {solidPartsOf(id).map(({ id: partId, ...part }) => (
             <PartCollider key={partId} {...part} />
           ))}
