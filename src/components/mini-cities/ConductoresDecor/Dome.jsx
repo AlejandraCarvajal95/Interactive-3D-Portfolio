@@ -119,7 +119,7 @@ function FogSwitch({ center, id, leader }) {
   return null
 }
 
-export default function Dome({ id = 'app-conductores', leader = false }) {
+export default function Dome({ id = 'app-conductores', leader = false, pad = true, planters = true }) {
   const center = useRef(null)
   const m = useMemo(() => {
     const css = readCssVar
@@ -135,7 +135,7 @@ export default function Dome({ id = 'app-conductores', leader = false }) {
 
       <Shell center={center} material={m.shell} />
       <DomeInterior id={id}>
-        <Plaza />
+        <Plaza id={id} pad={pad} planters={planters} />
       </DomeInterior>
     </group>
   )
