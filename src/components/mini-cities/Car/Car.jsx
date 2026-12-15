@@ -2,9 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import {
-  AdditiveBlending,
   Box3,
-  CanvasTexture,
   Color,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
@@ -89,21 +87,6 @@ const tintedGlass = (color) =>
     clearcoat: 1,
   })
 
-// Mancha de luz redonda que se desvanece hacia el borde (para la luz de abajo).
-const glowTexture = () => {
-  const canvas = document.createElement('canvas')
-  canvas.width = 64
-  canvas.height = 64
-  const ctx = canvas.getContext('2d')
-  const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
-  gradient.addColorStop(0, 'rgba(255,255,255,1)')
-  gradient.addColorStop(0.5, 'rgba(255,255,255,0.45)')
-  gradient.addColorStop(1, 'rgba(255,255,255,0)')
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, 64, 64)
-  return new CanvasTexture(canvas)
-}
-
 // Pone el auto de Sketchfab (David Sirera, "Dodge Charger") con el estilo de la
 // web: el modelo viene con colores lisos y se cambian por nombre de material.
 export default function Car({ position }) {
@@ -163,19 +146,6 @@ export default function Car({ position }) {
     return copy
   }, [scene])
 
-  const underglow = useMemo(
-    () =>
-      new MeshBasicMaterial({
-        color: readCssVar('--car-underglow-color'),
-        map: glowTexture(),
-        transparent: true,
-        blending: AdditiveBlending,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    [],
-  )
-
   // Gira despacio sobre el pedestal, solo dentro del domo (domeClock); se
   // toca la referencia, sin setState.
   const turntable = useRef(null)
@@ -193,14 +163,6 @@ export default function Car({ position }) {
     >
       <group ref={turntable}>
         <primitive object={model} scale={MODEL_SCALE} />
-        {/* Neón bajo el auto, sobre la tapa de la base */}
-        <mesh
-          position={[0, -(WHEEL_BOTTOM * MODEL_SCALE + 0.15) + 0.06, 0]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          material={underglow}
-        >
-          <planeGeometry args={[10, 5]} />
-        </mesh>
       </group>
     </Floating>
   )
