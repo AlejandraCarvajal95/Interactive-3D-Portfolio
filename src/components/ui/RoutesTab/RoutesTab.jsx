@@ -32,6 +32,14 @@ export default function RoutesTab() {
       </button>
       {open && (
         <ul className="routes-tab__list">
+          <li>
+            <a
+              href={window.location.pathname}
+              className={`routes-tab__link${window.location.search ? '' : ' routes-tab__link--on'}`}
+            >
+              Normal
+            </a>
+          </li>
           {ROUTES.map(({ flag, label }) => (
             <li key={flag}>
               <a
