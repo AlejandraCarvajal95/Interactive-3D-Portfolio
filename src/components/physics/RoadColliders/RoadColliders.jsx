@@ -7,9 +7,8 @@ import {
   ROAD_THICKNESS,
   ROAD_WIDTH,
   ROAD_Y,
-  WALKWAY_HALF_WIDTH,
 } from '../../../constants.js'
-import { PROJECTS, sideSign } from '../../../data/projects.js'
+import { SITES, sideSign } from '../../../data/projects.js'
 
 const WALL = 0.5 // grosor de las paredes
 const WALL_HALF_HEIGHT = 2
@@ -17,8 +16,8 @@ const WALL_HALF_HEIGHT = 2
 // Tramos [desde z, hasta z] de la pared de un costado: todo el recorrido menos
 // la entrada de cada camino que sale hacia ese lado.
 function wallSegments(sign) {
-  const gaps = PROJECTS.filter(({ side }) => sideSign(side) === sign)
-    .map(({ z }) => [z - WALKWAY_HALF_WIDTH, z + WALKWAY_HALF_WIDTH])
+  const gaps = SITES.filter(({ side }) => sideSign(side) === sign)
+    .map(({ z, walkwayHalfWidth }) => [z - walkwayHalfWidth, z + walkwayHalfWidth])
     .sort((a, b) => a[0] - b[0])
   const segments = []
   let from = NAV_MIN_Z

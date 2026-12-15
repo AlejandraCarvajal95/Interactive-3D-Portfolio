@@ -11,7 +11,7 @@ import {
   TITLE_POSITION,
 } from '../constants.js'
 import { createRandom } from '../utils/random.js'
-import { PROJECTS } from './projects.js'
+import { PROJECTS, SITES } from './projects.js'
 
 // Volumen donde se reparten (ancho a cada lado de la carretera, alto y largo).
 const MIN_X = 2.8 // lo más cerca del centro de la carretera
@@ -39,7 +39,7 @@ function overlapsPanel(x, y, z, radius) {
 }
 
 function overlapsCity(x, y, z, radius) {
-  return PROJECTS.some(
+  return SITES.some(
     ({ position, radius: cityRadius }) =>
       y < CITY_MAX_Y &&
       Math.hypot(x - position[0], z - position[2]) < cityRadius + radius + 1,
@@ -94,7 +94,7 @@ function scatter({ count, seed, minRadius, maxRadius, spacing }) {
 }
 
 export const ORBS = scatter({
-  count: 45,
+  count: 36,
   seed: 11,
   minRadius: 0.3,
   maxRadius: 1.2,

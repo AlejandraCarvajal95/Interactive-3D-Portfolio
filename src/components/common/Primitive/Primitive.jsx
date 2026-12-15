@@ -1,8 +1,27 @@
+import {
+  BoxGeometry,
+  ConeGeometry,
+  CylinderGeometry,
+  MeshStandardMaterial,
+  SphereGeometry,
+} from 'three'
+
+// Una geometría de cada forma para toda la escena: las tres mini-ciudades tienen
+// cientos de piezas y antes cada una creaba la suya.
 const GEOMETRIES = {
-  sphere: <sphereGeometry args={[1, 32, 32]} />,
-  cylinder: <cylinderGeometry args={[1, 1, 2, 32]} />,
-  box: <boxGeometry args={[2, 2, 2]} />,
-  cone: <coneGeometry args={[1, 2, 32]} />,
+  sphere: new SphereGeometry(1, 24, 16),
+  cylinder: new CylinderGeometry(1, 1, 2, 32),
+  box: new BoxGeometry(2, 2, 2),
+  cone: new ConeGeometry(1, 2, 24),
+}
+
+// Un material por color, compartido entre todas las piezas de ese color.
+const MATERIALS = new Map()
+const materialFor = (color) => {
+  if (!MATERIALS.has(color)) {
+    MATERIALS.set(color, new MeshStandardMaterial({ color, roughness: 0.4, metalness: 0.1 }))
+  }
+  return MATERIALS.get(color)
 }
 
 export default function Primitive({
@@ -14,14 +33,13 @@ export default function Primitive({
 }) {
   return (
     <mesh
+      geometry={GEOMETRIES[shape]}
+      material={materialFor(color)}
       position={position}
       rotation={rotation}
       scale={scale}
       castShadow
       receiveShadow
-    >
-      {GEOMETRIES[shape]}
-      <meshStandardMaterial color={color} roughness={0.4} metalness={0.1} />
-    </mesh>
+    />
   )
 }

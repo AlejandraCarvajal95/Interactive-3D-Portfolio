@@ -9,11 +9,9 @@ import {
   CITY_SCALE,
   ROAD_TOP,
   ROAD_WIDTH,
-  WALKWAY_HALF_WIDTH,
-  WALKWAY_LENGTH,
 } from '../../../constants.js'
 import { partsFor } from '../../../data/cityParts.js'
-import { PROJECTS, sideSign } from '../../../data/projects.js'
+import { SITES, sideSign } from '../../../data/projects.js'
 
 const WALL = 0.3 // media anchura de las paredes
 const WALL_HALF_HEIGHT = 2
@@ -42,7 +40,7 @@ function PartCollider({ shape, position, scale }) {
 
 // Pared redonda en el borde de la plataforma, abierta frente al camino. `toRoad`
 // es el ángulo (en el plano XZ) que apunta hacia la carretera.
-function RingWall({ toRoad, cityRadius }) {
+function RingWall({ toRoad, cityRadius, gapHalf }) {
   const segmentHalf = (Math.PI * cityRadius) / RING_SEGMENTS + 0.05
   const radius = cityRadius + WALL
   return Array.from({ length: RING_SEGMENTS }, (_, i) => {
@@ -52,7 +50,7 @@ function RingWall({ toRoad, cityRadius }) {
     // barandas del camino cubren el resto, así que no queda ningún hueco por
     // donde llegar al borde sin pared.
     const lateral = radius * Math.sin(fromRoad)
-    if (fromRoad < Math.PI / 2 && lateral < WALKWAY_HALF_WIDTH + segmentHalf) return null
+    if (fromRoad < Math.PI / 2 && lateral < gapHalf + segmentHalf) return null
     return (
       <CuboidCollider
         key={i}
@@ -74,13 +72,13 @@ function RingWall({ toRoad, cityRadius }) {
 export default function CityColliders() {
   const floorHalf = (CITY_PLATFORM_TOP * CITY_SCALE) / 2
 
-  return PROJECTS.map(({ id, side, position, radius: cityRadius }) => {
+  return SITES.map(({ id, side, position, radius: cityRadius, walkwayLength, walkwayHalfWidth }) => {
     const sign = sideSign(side)
     // La carretera queda hacia -X en las ciudades de la derecha y hacia +X en
     // las de la izquierda.
     const toRoad = sign > 0 ? Math.PI : 0
     const walkwayStart = ROAD_WIDTH / 2
-    const walkwayEnd = ROAD_WIDTH / 2 + WALKWAY_LENGTH + WALKWAY_OVERLAP
+    const walkwayEnd = ROAD_WIDTH / 2 + walkwayLength + WALKWAY_OVERLAP
     const walkwayCenterX = sign * (walkwayStart + walkwayEnd) / 2
     const walkwayHalfLength = (walkwayEnd - walkwayStart) / 2
 
@@ -91,14 +89,14 @@ export default function CityColliders() {
             args={[floorHalf, cityRadius]}
             position={[0, floorHalf, 0]}
           />
-          <RingWall toRoad={toRoad} cityRadius={cityRadius} />
+          <RingWall toRoad={toRoad} cityRadius={cityRadius} gapHalf={walkwayHalfWidth} />
           {solidPartsOf(id).map(({ id: partId, ...part }) => (
             <PartCollider key={partId} {...part} />
           ))}
         </RigidBody>
         <RigidBody type="fixed" colliders={false}>
           <CuboidCollider
-            args={[walkwayHalfLength, 0.05, WALKWAY_HALF_WIDTH]}
+            args={[walkwayHalfLength, 0.05, walkwayHalfWidth]}
             position={[walkwayCenterX, ROAD_TOP - 0.05, position[2]]}
           />
           {[-1, 1].map((edge) => (
@@ -108,7 +106,7 @@ export default function CityColliders() {
               position={[
                 walkwayCenterX,
                 WALL_HALF_HEIGHT,
-                position[2] + edge * (WALKWAY_HALF_WIDTH + WALL),
+                position[2] + edge * (walkwayHalfWidth + WALL),
               ]}
             />
           ))}
