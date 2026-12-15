@@ -44,7 +44,8 @@ const VARIANTS = {
   },
 }
 
-export default function GlassMaterial({ variant = 'panel' }) {
+// El resto de las props (por ejemplo `side`) pasan al material.
+export default function GlassMaterial({ variant = 'panel', ...props }) {
   const colors = useMemo(
     () => ({
       color: readCssVar('--glass-color'),
@@ -58,6 +59,7 @@ export default function GlassMaterial({ variant = 'panel' }) {
       {...colors}
       attenuationDistance={4}
       {...VARIANTS[variant]}
+      {...props}
     />
   )
 }

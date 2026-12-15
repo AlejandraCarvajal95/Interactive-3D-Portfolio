@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { RoundedBox, Text, useCursor } from '@react-three/drei'
+import { RoundedBox, useCursor } from '@react-three/drei'
+import Text from '../../common/SafeText/SafeText.jsx'
 import { MathUtils } from 'three'
 import { FRAME_DEPTH, FRAME_HEIGHT, FRAME_WIDTH } from '../../../constants.js'
 import { readCssVar } from '../../../utils/cssVar.js'
