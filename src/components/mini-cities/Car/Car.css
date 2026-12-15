@@ -1,8 +1,9 @@
 :root {
-  --car-body-color: #009e7a; /* verde jade brillante con reflejos azulados */
-  --car-trim-color: #dfe8ea; /* detalles cromados */
-  --car-glass-color: #2a8fa8; /* vidrios azul petróleo */
+  --car-body-color: #f4f7fb; /* blanco perla, arriba */
+  --car-lower-color: #2fb8d8; /* aqua brillante, abajo */
+  --car-stripe-color: #84cc16; /* franja lima entre los dos tonos */
+  --car-trim-color: #dfe8ea; /* detalles cromados y rines */
+  --car-glass-color: #1f4f66; /* vidrios oscuros, azul petróleo */
   --car-light-color: #fff3d6; /* faros de luz cálida */
-  --car-glow-color: #d9fbff; /* brillo de los rines */
   --car-underglow-color: #2fd9c0; /* luz verde agua bajo el auto */
 }

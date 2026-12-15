@@ -39,7 +39,7 @@ const INSTRUCTIONS = [
 // Tarjeta 2D con las instrucciones de movimiento, en la esquina superior
 // derecha. Se puede ocultar con el botón.
 export default function HelpCard() {
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(false) // oculta al empezar; "Mostrar" la abre
 
   const handleToggle = (event) => {
     setOpen((value) => !value)

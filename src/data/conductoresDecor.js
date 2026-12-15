@@ -24,13 +24,10 @@ export const DECOR = {
   wheel: { ...atAngle(220), label: 'Viajes Compartidos' }, // derecha
 }
 
-// Plaza (Plaza.jsx): terraza, agua del borde, baranda, escalones y arcos.
+// Plaza (Plaza.jsx): terraza, escalones y arcos.
 const DOME_RADIUS = PLATFORM_RADIUS - 0.2
 export const PLAZA = {
-  floor: DOME_RADIUS - 2.2, // radio de la terraza blanca
-  rail: DOME_RADIUS - 0.6, // la baranda, al borde del agua
-  railHeight: 1.1,
-  railGap: 0.35, // media abertura de la baranda frente a la entrada (radianes)
+  floor: DOME_RADIUS - 0.3, // radio de la terraza, hasta el borde del domo
   steps: [
     [PAD_RADIUS + 1.4, 0.14],
     [PAD_RADIUS + 0.7, 0.27],

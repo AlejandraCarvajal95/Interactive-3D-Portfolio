@@ -3,10 +3,13 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import {
   AdditiveBlending,
+  Box3,
   CanvasTexture,
   Color,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
+  Vector2,
+  Vector3,
 } from 'three'
 import { readCssVar } from '../../../utils/cssVar.js'
 import Floating from '../../common/Floating/Floating.jsx'
@@ -20,41 +23,67 @@ const MODEL_SCALE = 1.3
 const SPIN_SPEED = 0.35 // radianes por segundo
 const WHEEL_BOTTOM = 0.367 // lo que baja el modelo bajo su origen (las llantas)
 
-// Cromo: metal liso que refleja el cielo, con brillo iridiscente rosa y azul.
+// Cromo plateado, para los detalles y los rines.
 const chrome = (color) =>
   new MeshPhysicalMaterial({
     color: new Color(color),
-    metalness: 1,
-    roughness: 0.04,
-    iridescence: 1,
-    iridescenceIOR: 1.6,
-    envMapIntensity: 3,
+    metalness: 0.9,
+    roughness: 0.15,
+    envMapIntensity: 1.2,
   })
 
-// Pintura metalizada con laca, apenas iridiscente.
-const paint = (color) =>
-  new MeshPhysicalMaterial({
-    color: new Color(color),
-    // Laca brillante como los sofás verdes de la referencia: poco metal (manda
-    // el color, no el reflejo del cielo), una capa de laca muy lisa encima y un
-    // viso azul que aparece al girar (sheen).
+// Pintura de dos tonos, como el auto de la referencia: blanco perla arriba,
+// aqua brillante abajo y una franja lima entre los dos. Laca brillante encima.
+// El tono depende de la altura del punto dentro del auto: `range` es la altura
+// mínima y máxima de la carrocería, medida desde el origen de cada pieza.
+const twoTonePaint = ({ top, bottom, stripe, range }) => {
+  const material = new MeshPhysicalMaterial({
+    color: new Color(top),
     metalness: 0.2,
     roughness: 0.12,
     clearcoat: 1,
-    clearcoatRoughness: 0.02,
-    sheen: 0.25,
-    sheenColor: new Color('#4aa8ff'),
-    sheenRoughness: 0.3,
-    // poco reflejo del cielo de afuera (rosado): si no, lava el verde
-    envMapIntensity: 0.45,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 0.6,
   })
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTop = { value: new Color(top) }
+    shader.uniforms.uBottom = { value: new Color(bottom) }
+    shader.uniforms.uStripe = { value: new Color(stripe) }
+    shader.uniforms.uRange = { value: range }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vCarH;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        // altura sobre el origen de la pieza, sin la escala del mundo
+        vec4 carW = modelMatrix * vec4(position, 1.0);
+        float carS = length(modelMatrix[1].xyz);
+        vCarH = (carW.y - modelMatrix[3].y) / carS;`,
+      )
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform vec3 uTop;\nuniform vec3 uBottom;\nuniform vec3 uStripe;\nuniform vec2 uRange;\nvarying float vCarH;',
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float t = (vCarH - uRange.x) / (uRange.y - uRange.x); // 0 abajo, 1 arriba
+        vec3 paint = mix(uBottom, uTop, smoothstep(0.6, 0.64, t));
+        float band = smoothstep(0.56, 0.575, t) * (1.0 - smoothstep(0.61, 0.625, t));
+        diffuseColor.rgb = mix(paint, uStripe, band);`,
+      )
+  }
+  material.customProgramCacheKey = () => 'car-two-tone'
+  return material
+}
 
 // Vidrio de color, liso y con un poco de brillo propio para que se vea claro.
 const tintedGlass = (color) =>
   new MeshPhysicalMaterial({
     color: new Color(color),
     emissive: new Color(color),
-    emissiveIntensity: 0.35,
+    emissiveIntensity: 0.12,
     metalness: 0.2,
     roughness: 0.05,
     clearcoat: 1,
@@ -81,12 +110,37 @@ export default function Car({ position }) {
   const { scene } = useGLTF(MODEL_FILE)
 
   const model = useMemo(() => {
-    const body = paint(readCssVar('--car-body-color'))
-    const trim = chrome(readCssVar('--car-trim-color'))
-    const glow = new MeshBasicMaterial({
-      color: readCssVar('--car-glow-color'),
-      toneMapped: false,
+    const copy = scene.clone()
+    // alto de la carrocería, medido desde el origen de cada pieza (ver twoTonePaint)
+    let low = Infinity
+    let high = -Infinity
+    copy.updateMatrixWorld(true)
+    copy.traverse((node) => {
+      if (!node.isMesh || node.material.name !== 'Red_Chasis') return
+      const box = new Box3().setFromObject(node)
+      const origin = new Vector3().setFromMatrixPosition(node.matrixWorld)
+      low = Math.min(low, box.min.y - origin.y)
+      high = Math.max(high, box.max.y - origin.y)
     })
+    const body = twoTonePaint({
+      top: readCssVar('--car-body-color'),
+      bottom: readCssVar('--car-lower-color'),
+      stripe: readCssVar('--car-stripe-color'),
+      range: new Vector2(low, high),
+    })
+    const roof = twoTonePaint({
+      top: readCssVar('--car-body-color'),
+      bottom: readCssVar('--car-body-color'),
+      stripe: readCssVar('--car-body-color'),
+      range: new Vector2(low, high),
+    })
+    const trim = chrome(readCssVar('--car-trim-color'))
+    // rines plateados, empujados un poco hacia la cámara para que no peleen
+    // con la llanta en los mismos píxeles (eso hacía que parpadearan)
+    const rims = chrome(readCssVar('--car-trim-color'))
+    rims.polygonOffset = true
+    rims.polygonOffsetFactor = -1
+    rims.polygonOffsetUnits = -1
     const lights = new MeshBasicMaterial({
       color: readCssVar('--car-light-color'),
       toneMapped: false,
@@ -94,14 +148,13 @@ export default function Car({ position }) {
     const glass = tintedGlass(readCssVar('--car-glass-color'))
     const byName = {
       Red_Chasis: body,
-      Roof_Black: body,
+      Roof_Black: roof,
       Metalic: trim,
-      grey: glow,
+      grey: rims,
       red_light: lights,
       glass,
     }
 
-    const copy = scene.clone()
     copy.traverse((node) => {
       if (!node.isMesh) return
       node.castShadow = true

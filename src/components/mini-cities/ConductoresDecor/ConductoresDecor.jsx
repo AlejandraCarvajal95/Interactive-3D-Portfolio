@@ -181,33 +181,38 @@ function Ripple({ color }) {
   )
 }
 
-// Volante deportivo: aro grueso perla con la marca cian de las 12, tres rayos
-// cian que bajan hacia el centro (como un plato) y el centro con el logo de
-// PLIS que brilla.
+// Volante: aro delgado blanco perla con dos tramos de acrílico lima a los
+// lados (donde van las manos), tres rayos plateados y el centro cromado con la
+// "P" de PLIS.
+const RING = 1.5
+const TUBE = 0.13
 function Wheel({ m }) {
   const spokes = [0, Math.PI, -Math.PI / 2] // derecha, izquierda y abajo
   return (
     <group>
       <mesh material={m.glossWhite} castShadow>
-        <torusGeometry args={[1.5, 0.3, 16, 48]} />
+        <torusGeometry args={[RING, TUBE, 16, 64]} />
       </mesh>
-      <mesh position={[0, 1.5, 0]} material={m.wheelAccent}>
-        <boxGeometry args={[0.3, 0.66, 0.66]} />
-      </mesh>
+      {/* agarres lima: un poco más gruesos, encima del aro blanco */}
+      {[0, Math.PI].map((angle) => (
+        <mesh key={angle} rotation={[0, 0, angle - 0.5]} material={m.wheelGrip}>
+          <torusGeometry args={[RING, TUBE * 1.25, 16, 24, 1]} />
+        </mesh>
+      ))}
       {spokes.map((angle) => (
         <group key={angle} rotation={[0, 0, angle]}>
-          <mesh position={[0.82, 0, -0.18]} rotation={[0, 0.35, 0]} material={m.wheelAccent} castShadow>
-            <boxGeometry args={[1.25, angle === -Math.PI / 2 ? 0.42 : 0.32, 0.16]} />
+          <mesh position={[0.85, 0, -0.12]} rotation={[0, 0.2, 0]} material={m.silver} castShadow>
+            <boxGeometry args={[1.2, angle === -Math.PI / 2 ? 0.26 : 0.2, 0.08]} />
           </mesh>
         </group>
       ))}
-      <mesh position={[0, 0, -0.32]} rotation={[Math.PI / 2, 0, 0]} material={m.glossWhite}>
-        <cylinderGeometry args={[0.62, 0.62, 0.36, 32]} />
+      <mesh position={[0, 0, -0.22]} rotation={[Math.PI / 2, 0, 0]} material={m.silver}>
+        <cylinderGeometry args={[0.5, 0.56, 0.24, 40]} />
       </mesh>
-      <mesh position={[0, 0, -0.12]} rotation={[Math.PI / 2, 0, 0]} material={m.routePink}>
-        <cylinderGeometry args={[0.42, 0.42, 0.04, 32]} />
+      <mesh position={[0, 0, -0.09]} rotation={[Math.PI / 2, 0, 0]} material={m.glossWhite}>
+        <cylinderGeometry args={[0.32, 0.32, 0.03, 40]} />
       </mesh>
-      <Text font={FONT_FILE} fontSize={0.42} color="#ffffff" position={[0, 0.01, -0.09]} anchorX="center" anchorY="middle">
+      <Text font={FONT_FILE} fontSize={0.36} color={m.logoText} position={[0, 0.01, -0.07]} anchorX="center" anchorY="middle">
         P
       </Text>
     </group>
@@ -222,7 +227,6 @@ export default function ConductoresDecor() {
     const css = readCssVar
     const glossy = (color, extra = {}) =>
       new MeshPhysicalMaterial({ color: css(color), roughness: 0.2, metalness: 0.1, clearcoat: 1, ...extra })
-    const glow = (color, extra = {}) => new MeshBasicMaterial({ color: css(color), toneMapped: false, ...extra })
     const materials = {
       pearl: glossy('--decor-pearl-color', { roughness: 0.15 }),
       glassCap: glossy('--decor-glass-cap', { transparent: true, opacity: 0.55, roughness: 0.05 }),
@@ -237,8 +241,11 @@ export default function ConductoresDecor() {
         },
       ),
       glossWhite: glossy('--decor-pearl-color', { roughness: 0.1 }),
-      wheelAccent: glossy('--decor-wheel-accent', { roughness: 0.1, metalness: 0.3 }),
-      routePink: glow('--decor-logo-color'),
+      // agarres del volante: acrílico lima translúcido
+      wheelGrip: glossy('--decor-wheel-grip', { roughness: 0.08, metalness: 0, transparent: true, opacity: 0.8 }),
+      // centro y rayos del volante: metal plateado cepillado
+      silver: glossy('--decor-wheel-silver', { metalness: 0.85, roughness: 0.2 }),
+      logoText: css('--decor-wheel-grip'),
       labelPill: new MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, roughness: 0.3 }),
       labelText: css('--decor-label-text'),
       pinRipple: css('--decor-pin-color'),

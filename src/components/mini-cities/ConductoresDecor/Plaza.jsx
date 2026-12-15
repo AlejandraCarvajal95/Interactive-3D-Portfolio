@@ -1,5 +1,4 @@
-import { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import {
   Box3,
@@ -16,12 +15,10 @@ import {
 } from 'three'
 import { GROUND_TOP, PAD_RADIUS, PLANTERS, PLAZA } from '../../../data/conductoresDecor.js'
 import { readCssVar } from '../../../utils/cssVar.js'
-import { domeClock } from './domeClock.js'
 
 // Plaza Frutiger Aero dentro del domo de App Conductores: terraza blanca
 // brillante con baldosas, la base del auto con escalones, dos jardineras curvas
-// con plantas, una franja de agua turquesa en el borde con una baranda simple
-// y dos arcos blancos detrás de los pedestales.
+// con plantas y dos arcos blancos detrás de los pedestales.
 //
 // Plantas (Sketchfab, CC-BY-4.0, piden crédito): "Tropical Plant" de alint y
 // "fern grass 02" de Digital screen official.
@@ -100,19 +97,6 @@ function Plants() {
   return plants.map((object, i) => <primitive key={i} object={object} />)
 }
 
-// Agua: turquesa brillante que ondula con un brillo suave (solo dentro del domo).
-function Water({ material }) {
-  const ref = useRef(null)
-  useFrame(() => {
-    if (ref.current) ref.current.material.emissiveIntensity = 0.18 + Math.sin(domeClock.time * 1.2) * 0.04
-  })
-  return (
-    <mesh ref={ref} position={[0, T - 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]} material={material} receiveShadow>
-      <ringGeometry args={[PLAZA.floor, PLAZA.rail, 96]} />
-    </mesh>
-  )
-}
-
 export default function Plaza() {
   const m = useMemo(() => {
     const css = readCssVar
@@ -126,31 +110,11 @@ export default function Plaza() {
       }),
       white: new MeshPhysicalMaterial({ color: css('--plaza-floor'), roughness: 0.2, clearcoat: 0.8 }),
       grass: new MeshStandardMaterial({ color: css('--plaza-grass'), roughness: 0.9 }),
-      water: new MeshPhysicalMaterial({
-        color: css('--plaza-water'),
-        emissive: css('--plaza-water'),
-        emissiveIntensity: 0.18,
-        roughness: 0.05,
-        clearcoat: 1,
-        transparent: true,
-        opacity: 0.85,
-      }),
-      // Baranda simple: una lámina de vidrio aqua muy transparente (sin
-      // refracción, para no sumar costo) y un pasamanos blanco.
-      rail: new MeshPhysicalMaterial({
-        color: css('--plaza-rail'),
-        roughness: 0.1,
-        transparent: true,
-        opacity: 0.22,
-        side: DoubleSide,
-        depthWrite: false,
-      }),
       glowAqua: new MeshBasicMaterial({ color: css('--plaza-glow-aqua'), toneMapped: false }),
       glowLime: new MeshBasicMaterial({ color: css('--plaza-glow-lime'), toneMapped: false }),
     }
   }, [])
 
-  const gap = PLAZA.railGap // abertura de la baranda frente a la entrada (+X)
   const planterShapes = useMemo(
     () => PLANTERS.arcs.map(([from, to]) => ringSector(PLANTERS.inner, PLANTERS.outer, from, to)),
     [],
@@ -166,7 +130,6 @@ export default function Plaza() {
       <mesh position={[0, T - 0.08, 0]} material={m.white} receiveShadow>
         <cylinderGeometry args={[PLAZA.floor, PLAZA.floor, 0.18, 96, 1, true]} />
       </mesh>
-      <Water material={m.water} />
 
       {/* Base del auto: dos escalones bajos y la base con aros aqua y lima */}
       {PLAZA.steps.map(([radius, height]) => (
@@ -198,14 +161,6 @@ export default function Plaza() {
         </group>
       ))}
       <Plants />
-
-      {/* Baranda simple sobre el borde del agua, abierta frente a la entrada */}
-      <mesh position={[0, T + PLAZA.railHeight / 2, 0]} rotation={[0, gap, 0]} material={m.rail}>
-        <cylinderGeometry args={[PLAZA.rail, PLAZA.rail, PLAZA.railHeight, 96, 1, true, 0, Math.PI * 2 - gap * 2]} />
-      </mesh>
-      <mesh position={[0, T + PLAZA.railHeight, 0]} rotation={[Math.PI / 2, 0, Math.PI / 2 + gap - Math.PI / 2]} material={m.white}>
-        <torusGeometry args={[PLAZA.rail, 0.06, 8, 96, Math.PI * 2 - gap * 2]} />
-      </mesh>
 
       {/* Dos arcos blancos detrás de los pedestales, de cara a la entrada */}
       {PLAZA.arches.map((z) => (
