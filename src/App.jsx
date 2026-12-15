@@ -18,6 +18,7 @@ import SunLight from './components/lights/SunLight/SunLight.jsx'
 import MiniCities from './components/mini-cities/MiniCities/MiniCities.jsx'
 import HelpCard from './components/ui/HelpCard/HelpCard.jsx'
 import SoundToggle from './components/ui/SoundToggle/SoundToggle.jsx'
+import RoutesTab from './components/ui/RoutesTab/RoutesTab.jsx'
 import { KEYBOARD_MAP } from './data/controls.js'
 import { PROJECT_BY_ID } from './data/projects.js'
 import { IS_DEBUG, SHOW_STATS } from './utils/debug.js'
@@ -112,6 +113,7 @@ export default function App() {
       </KeyboardControls>
       <HelpCard />
       <SoundToggle />
+      <RoutesTab />
     </div>
   )
 }
