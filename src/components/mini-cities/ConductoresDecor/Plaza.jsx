@@ -36,7 +36,7 @@ function tileTexture() {
   const ctx = canvas.getContext('2d')
   ctx.fillStyle = '#ffffff'
   ctx.fillRect(0, 0, size, size)
-  ctx.strokeStyle = '#d9e2ec'
+  ctx.strokeStyle = '#c2c8d0'
   ctx.lineWidth = 3
   ctx.strokeRect(0, 0, size, size)
   const texture = new CanvasTexture(canvas)
@@ -103,10 +103,11 @@ export default function Plaza() {
     return {
       floor: new MeshPhysicalMaterial({
         map: tileTexture(),
-        color: css('--plaza-floor'),
-        roughness: 0.18,
-        clearcoat: 0.8,
-        clearcoatRoughness: 0.1,
+        color: css('--plaza-tile'),
+        // mate: casi sin laca, para que no deslumbre ni refleje el cielo
+        roughness: 0.45,
+        clearcoat: 0.2,
+        clearcoatRoughness: 0.4,
       }),
       white: new MeshPhysicalMaterial({ color: css('--plaza-floor'), roughness: 0.2, clearcoat: 0.8 }),
       grass: new MeshStandardMaterial({ color: css('--plaza-grass'), roughness: 0.9 }),

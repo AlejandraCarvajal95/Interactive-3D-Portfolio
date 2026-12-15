@@ -17,7 +17,8 @@
   --dome-glass-rim: #3ec3ff; /* tinte azul del vidrio y borde que brilla */
 
   /* Plaza (Plaza.jsx) */
-  --plaza-floor: #f8fafc; /* terraza blanca, escalones, jardineras y arcos */
+  --plaza-floor: #f8fafc; /* blanco: escalones, jardineras y arcos */
+  --plaza-tile: #c9ced6; /* piso de la terraza: gris perla cálido, mate */
   --plaza-grass: #65a30d; /* pasto de las jardineras */
   --plaza-glow-aqua: #06b6d4; /* aro de la base del auto */
   --plaza-glow-lime: #84cc16; /* segundo aro de la base del auto */
