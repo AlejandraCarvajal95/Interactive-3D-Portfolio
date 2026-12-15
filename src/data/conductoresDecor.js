@@ -75,7 +75,7 @@ const PEDESTAL_COLLIDERS = ['phone', 'pin', 'wheel'].map((key) => ({
 }))
 
 // Jardineras: un cilindro sólido por planta grande, para no atravesarlas.
-const PLANTER_COLLIDERS = PLANTERS.plants
+export const PLANTER_COLLIDERS = PLANTERS.plants
   .filter((p) => p.kind === 'tropical')
   .map((p, i) => ({
     id: `planter-${i}`,

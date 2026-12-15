@@ -29,9 +29,8 @@ import {
   TURN_SPEED,
   WALKER_HALF_HEIGHT,
   WALKER_RADIUS,
-  WALKWAY_HALF_WIDTH,
 } from '../../../constants.js'
-import { PROJECTS, sideSign } from '../../../data/projects.js'
+import { SITES, sideSign } from '../../../data/projects.js'
 import { useNavigationInput } from '../../../hooks/useNavigationInput.js'
 
 // Altura del centro del cuerpo cuando está parado sobre la carretera.
@@ -50,10 +49,10 @@ const FALL_LIMIT = 3
 // ¿El visitante está frente a la entrada del camino de una ciudad, en el lado
 // `sign` (-1 izquierda, +1 derecha)? Ahí la pared de la carretera está abierta.
 const atWalkway = (sign, z) =>
-  PROJECTS.some(
-    (project) =>
-      sideSign(project.side) === sign &&
-      Math.abs(z - project.z) < WALKWAY_HALF_WIDTH - WALKER_RADIUS,
+  SITES.some(
+    (site) =>
+      sideSign(site.side) === sign &&
+      Math.abs(z - site.z) < site.walkwayHalfWidth - WALKER_RADIUS,
   )
 
 // El visitante: un cuerpo físico (RigidBody dinámico) con una cápsula. Las

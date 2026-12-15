@@ -57,16 +57,27 @@ function ringSector(inner, outer, from, to) {
   return shape
 }
 
+// Una copia ajustada de cada material de planta, compartida por todas las
+// plantas de todos los domos (antes cada planta tenía la suya).
+const PLANT_MATERIALS = new Map()
+const plantMaterial = (source) => {
+  if (!PLANT_MATERIALS.has(source)) {
+    const material = source.clone()
+    material.side = DoubleSide
+    material.alphaTest = 0.4 // hojas recortadas, sin bordes transparentes que parpadeen
+    material.transparent = false
+    PLANT_MATERIALS.set(source, material)
+  }
+  return PLANT_MATERIALS.get(source)
+}
+
 // Escala una planta a `height` de alto, con la base en y = 0.
 function fitPlant(scene, height) {
   const inner = scene.clone()
   inner.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = true
-      o.material = o.material.clone()
-      o.material.side = DoubleSide
-      o.material.alphaTest = 0.4 // hojas recortadas, sin bordes transparentes que parpadeen
-      o.material.transparent = false
+      o.material = plantMaterial(o.material)
     }
   })
   const box = new Box3().setFromObject(inner)

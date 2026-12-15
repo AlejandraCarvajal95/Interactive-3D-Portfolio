@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { KeyboardControls, Stats } from '@react-three/drei'
+import { KeyboardControls, PerformanceMonitor, Stats } from '@react-three/drei'
 import DebugControls from './components/common/DebugControls/DebugControls.jsx'
 import PortfolioTitle from './components/decor/PortfolioTitle/PortfolioTitle.jsx'
 import Fog from './components/environment/Fog/Fog.jsx'
@@ -32,6 +32,7 @@ const CAMERA_TARGET = [0, 1.3, -30]
 
 export default function App() {
   // Estación en la que está el visitante (la detectan los sensores).
+  const [dpr, setDpr] = useState(1.25)
   const [activeId, setActiveId] = useState(null)
   const handleEnter = useCallback((id) => setActiveId(id), [])
   const handleExit = useCallback(
@@ -53,9 +54,10 @@ export default function App() {
       <KeyboardControls map={KEYBOARD_MAP}>
         <Canvas
           shadows="variance"
-          // dpr limita la resolución interna: en pantallas de alta densidad
-          // (4K, retina) no se renderiza más de 1.5 píxeles por píxel de CSS.
-          dpr={[1, 1.5]}
+          // dpr: resolución interna. Empieza en 1.25 píxeles por píxel de CSS
+          // (en pantallas retina o 4K) y PerformanceMonitor la baja a 1 si
+          // los cuadros por segundo caen; la sube de nuevo si se recuperan.
+          dpr={dpr}
           // Con ?webgpu (y un navegador que lo permita) el renderizador es el de
           // WebGPU, que se crea de forma asíncrona.
           gl={
@@ -77,6 +79,7 @@ export default function App() {
         >
           <ShaderClock />
           {IS_DEBUG && <DebugControls target={CAMERA_TARGET} />}
+          <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.25)} flipflops={3} />
           {SHOW_STATS && <Stats />}
           <Fog />
           <SkyDome />

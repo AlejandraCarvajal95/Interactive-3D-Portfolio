@@ -23,6 +23,7 @@ import Floating from '../../common/Floating/Floating.jsx'
 import { domeClock } from './domeClock.js'
 import Text from '../../common/SafeText/SafeText.jsx'
 import Dome from './Dome.jsx'
+import DomeInterior from './DomeInterior.jsx'
 import './ConductoresDecor.css'
 
 // Ciudad de PLIS (App Conductores): un domo que por dentro es un mundo
@@ -302,7 +303,8 @@ export default function ConductoresDecor() {
 
   return (
     <group name="conductores-decor">
-      <Dome />
+      <Dome id="app-conductores" leader />
+      <DomeInterior id="app-conductores">
 
       <Pedestal spot={phone} m={m} labelHeight={2.7} phase={0}>
         <primitive object={m.phone} />
@@ -313,6 +315,7 @@ export default function ConductoresDecor() {
       <Pedestal spot={wheel} m={m} labelHeight={2.6} phase={2}>
         <Wheel m={m} />
       </Pedestal>
+      </DomeInterior>
     </group>
   )
 }

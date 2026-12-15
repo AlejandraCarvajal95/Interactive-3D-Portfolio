@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import { CONDUCTORES_PLINTH_TOP } from '../../../data/cityParts.js'
 import Car from '../Car/Car.jsx'
 import ConductoresDecor from '../ConductoresDecor/ConductoresDecor.jsx'
+import DomeInterior from '../ConductoresDecor/DomeInterior.jsx'
 import MiniCityBase from '../MiniCityBase/MiniCityBase.jsx'
 import './AppConductores.css'
 
@@ -20,9 +21,11 @@ export default function AppConductores() {
         <ConductoresDecor />
       </Suspense>
       {/* En el centro, sobre el pedestal (ver cityParts.js) */}
-      <Suspense fallback={null}>
-        <Car position={[0, CONDUCTORES_PLINTH_TOP, 0]} />
-      </Suspense>
+      <DomeInterior id={id}>
+        <Suspense fallback={null}>
+          <Car position={[0, CONDUCTORES_PLINTH_TOP, 0]} />
+        </Suspense>
+      </DomeInterior>
     </MiniCityBase>
   )
 }

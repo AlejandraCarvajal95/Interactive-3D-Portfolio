@@ -8,7 +8,8 @@ import {
 import { CITY_PLATFORM_TOP as T, CITY_SCALE } from '../../../constants.js'
 import { PLATFORM_RADIUS } from '../../../data/conductoresDecor.js'
 import { readCssVar } from '../../../utils/cssVar.js'
-import { domeClock, domeTimeUniform } from './domeClock.js'
+import { DOME_NEAR, domeClock, domeTimeUniform } from './domeClock.js'
+import DomeInterior from './DomeInterior.jsx'
 import DaySky from './DaySky.jsx'
 import Plaza from './Plaza.jsx'
 
@@ -79,14 +80,16 @@ function Shell({ center, material }) {
   if (inside) return null
   return (
     <mesh position={[0, T, 0]} scale={[1, HEIGHT_SCALE, 1]} material={material}>
-      <sphereGeometry args={[RADIUS + 0.12, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2]} />
+      <sphereGeometry args={[RADIUS + 0.12, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2]} />
     </mesh>
   )
 }
 
 // ---- Niebla: se aleja al entrar al domo ------------------------------------
 
-function FogSwitch({ center }) {
+// Cada domo anota si la cámara está adentro; el domo "líder" (uno solo) junta
+// las zonas y mueve el reloj, el cielo de día y la niebla.
+function FogSwitch({ center, id, leader }) {
   const original = useRef(null)
   const world = useMemo(() => new Vector3(), [])
   useFrame(({ scene, camera }, delta) => {
@@ -94,7 +97,13 @@ function FogSwitch({ center }) {
     center.current.getWorldPosition(world)
     const dx = camera.position.x - world.x
     const dz = camera.position.z - world.z
-    const inside = Math.hypot(dx, dz) < RADIUS * CITY_SCALE * 0.92
+    const distance = Math.hypot(dx, dz)
+    const here = distance < RADIUS * CITY_SCALE * 0.92
+    domeClock.zones[id] = here
+    domeClock.near[id] = distance < DOME_NEAR
+    if (here) domeClock.center = center.current
+    if (!leader) return
+    const inside = Object.values(domeClock.zones).some(Boolean)
     // el reloj del domo: avanza solo adentro (ver domeClock.js)
     domeClock.inside = inside
     if (inside) domeClock.time += delta
@@ -110,7 +119,7 @@ function FogSwitch({ center }) {
   return null
 }
 
-export default function Dome() {
+export default function Dome({ id = 'app-conductores', leader = false }) {
   const center = useRef(null)
   const m = useMemo(() => {
     const css = readCssVar
@@ -120,12 +129,14 @@ export default function Dome() {
   }, [])
 
   return (
-    <group ref={center} name="conductores-dome">
-      <FogSwitch center={center} />
-      <DaySky />
+    <group ref={center} name={`${id}-dome`}>
+      <FogSwitch center={center} id={id} leader={leader} />
+      {leader && <DaySky />}
 
       <Shell center={center} material={m.shell} />
-      <Plaza />
+      <DomeInterior id={id}>
+        <Plaza />
+      </DomeInterior>
     </group>
   )
 }

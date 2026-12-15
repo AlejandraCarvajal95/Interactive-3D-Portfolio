@@ -31,6 +31,9 @@ export const CITY_Y = ROAD_TOP - CITY_PLATFORM_TOP * CITY_SCALE
 // ciudad, a la altura de la carretera.
 export const WALKWAY_LENGTH = 4 // del borde de la carretera al de la plataforma
 export const WALKWAY_HALF_WIDTH = 1.4
+// Las mini-ciudades quedan más lejos, con un camino delgado.
+export const CITY_WALKWAY_LENGTH = 9
+export const CITY_WALKWAY_HALF_WIDTH = 0.7
 
 // Estaciones: cada proyecto tiene una mini-ciudad a un lado de la carretera,
 // unida a ella por su camino, y un panel de cristal en la entrada.
@@ -66,7 +69,7 @@ export const TITLE_HALF_WIDTH = 9 // zona que ocupa, para que nada se le cruce
 // largo de la carretera. Los límites son paredes invisibles.
 export const NAV_START_Z = 0
 export const NAV_MAX_Z = 6 // límite de atrás (el inicio de la ruta)
-export const NAV_MIN_Z = -90 // límite del final de la ruta
+export const NAV_MIN_Z = -96 // límite del final de la ruta
 export const NAV_SPEED = 8 // unidades por segundo con W/S o las flechas
 export const NAV_STRAFE_SPEED = 2 // A/D o flechas laterales
 export const NAV_ACCEL = 6 // qué tan rápido alcanza la velocidad pedida

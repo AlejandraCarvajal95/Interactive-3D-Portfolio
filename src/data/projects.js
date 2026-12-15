@@ -1,8 +1,8 @@
-// Los tres proyectos del portafolio. Cada uno tiene su mini-ciudad, su marco de
-// cristal y su sensor de estación; todos leen la posición de aquí.
+// Los tres proyectos del portafolio (cada uno es un domo con su marco de
+// cristal y su sensor de estación) y las mini-ciudades decorativas que van
+// entre ellos. Todos leen la posición de aquí.
 //
 // side: 'left' | 'right' (lado de la carretera)
-// radius: radio de la plataforma (opcional).
 // z: distancia a lo largo de la carretera (negativo = hacia el fondo)
 // description: texto provisional, se completa en el Sprint 3.
 // stack: tecnologías principales (etiquetas de la tarjeta; opcional).
@@ -12,7 +12,10 @@ import {
   CITY_Y,
   CONDUCTORES_RADIUS,
   ROAD_WIDTH,
+  WALKWAY_HALF_WIDTH,
   WALKWAY_LENGTH,
+  CITY_WALKWAY_HALF_WIDTH,
+  CITY_WALKWAY_LENGTH,
   FRAME_TURN,
   FRAME_X,
   FRAME_Y,
@@ -25,7 +28,6 @@ const PROJECT_LIST = [
     name: 'App Conductores',
     side: 'left',
     z: -18,
-    radius: CONDUCTORES_RADIUS, // radio de su plataforma (si no se dice, CITY_RADIUS)
     // El panel va un poco más hacia afuera de la carretera, para no tapar la
     // isla desde el inicio: [hacia afuera, hacia el camino].
     frameShift: [1.2, 0],
@@ -39,7 +41,7 @@ const PROJECT_LIST = [
     id: 'collections-voice-agent',
     name: 'Collections Voice Agent',
     side: 'right',
-    z: -40,
+    z: -48,
     accentVar: '--city-collections-voice-agent-accent',
     description:
       'Agente de voz con IA para cobranza preventiva: llama a clientes con cuentas de tarjeta vencidas, verifica su identidad, lee el aviso Mini-Miranda y cierra la llamada con un pago, una promesa de pago o una salida que cumple la norma. Aplica en tiempo real las reglas FDCPA y Reg F, y tiene un tablero de demostración en vivo.',
@@ -50,7 +52,7 @@ const PROJECT_LIST = [
     id: 'conteo-vehicular',
     name: 'Reporte Conteo Vehicular AI',
     side: 'left',
-    z: -64,
+    z: -78,
     accentVar: '--city-conteo-vehicular-accent',
     description:
       'Sistema de visión por computador que detecta, sigue, clasifica y cuenta vehículos en videos de tráfico, y convierte el resultado en bases de datos y reportes para estudios de movilidad. Desarrollado durante mi trabajo en Grupo Vial S.A.S.',
@@ -77,16 +79,47 @@ const framePose = (side, z, [out, back] = [0, 0]) => {
 
 // El camino va del borde de la carretera al borde de la plataforma, así que el
 // centro de la ciudad queda a un radio más allá.
-export const PROJECTS = PROJECT_LIST.map((project) => {
-  const radius = project.radius ?? CITY_RADIUS
-  const x = ROAD_WIDTH / 2 + WALKWAY_LENGTH + radius
-  return {
+// Dónde queda un sitio (domo o mini-ciudad): a un lado de la carretera, tan
+// lejos como su camino y su radio.
+const place = (site) => {
+  const x = ROAD_WIDTH / 2 + site.walkwayLength + site.radius
+  return { ...site, position: [sideSign(site.side) * x, CITY_Y, site.z] }
+}
+
+// Los proyectos: cada uno es un domo junto a la carretera, con su panel.
+export const PROJECTS = PROJECT_LIST.map((project) =>
+  place({
     ...project,
-    radius,
-    position: [sideSign(project.side) * x, CITY_Y, project.z],
+    kind: 'dome',
+    radius: CONDUCTORES_RADIUS,
+    walkwayLength: WALKWAY_LENGTH,
+    walkwayHalfWidth: WALKWAY_HALF_WIDTH,
     ...framePose(project.side, project.z, project.frameShift),
-  }
-})
+  }),
+)
+
+// Las mini-ciudades: decoración entre los domos, alternadas con ellos a cada
+// lado (domo, ciudad, domo...). Quedan más lejos de la carretera, con un camino
+// delgado, para que la escena se vea más llena y los domos manden.
+const CITY_LIST = [
+  { id: 'city-conductores', side: 'right', z: -18, accentVar: '--city-app-conductores-accent' },
+  { id: 'city-voice', side: 'left', z: -48, accentVar: '--city-collections-voice-agent-accent' },
+  { id: 'city-conteo', side: 'right', z: -78, accentVar: '--city-conteo-vehicular-accent' },
+]
+export const CITIES = CITY_LIST.map((city) =>
+  place({
+    ...city,
+    kind: 'city',
+    radius: CITY_RADIUS,
+    walkwayLength: CITY_WALKWAY_LENGTH,
+    walkwayHalfWidth: CITY_WALKWAY_HALF_WIDTH,
+  }),
+)
+
+// Todo lo que tiene camino desde la carretera (para la física y los caminos).
+export const SITES = [...PROJECTS, ...CITIES]
+
+export const CITY_BY_ID = Object.fromEntries(CITIES.map((city) => [city.id, city]))
 
 export const PROJECT_BY_ID = Object.fromEntries(
   PROJECTS.map((project) => [project.id, project]),

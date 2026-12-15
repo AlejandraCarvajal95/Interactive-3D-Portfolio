@@ -108,13 +108,11 @@ export default function DaySky() {
       scene.traverse((o) => {
         if (!ambient && o.isHemisphereLight) ambient = o
       })
-      const dome = scene.getObjectByName('conductores-dome')
       const cam = light?.shadow.camera
       saved.current = {
         sun,
         light,
         ambient,
-        dome,
         fog: scene.fog ? scene.fog.color.clone() : null,
         lightColor: light ? light.color.clone() : null,
         lightPos: light ? light.position.clone() : null,
@@ -162,7 +160,8 @@ const NOON_ENV = 0.35
 const domeCenter = new Vector3()
 const noonPos = new Vector3()
 function noonSun(state, day) {
-  const { light, ambient, dome } = state
+  const { light, ambient } = state
+  const dome = domeClock.center // el domo donde está (o estuvo) la cámara
   if (!light || !dome) return
   if (day === state.lastDay && day === 0) return // afuera y quieto: nada que hacer
   dome.getWorldPosition(domeCenter)
