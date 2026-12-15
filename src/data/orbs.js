@@ -94,7 +94,7 @@ function scatter({ count, seed, minRadius, maxRadius, spacing }) {
 }
 
 export const ORBS = scatter({
-  count: 36,
+  count: 15,
   seed: 11,
   minRadius: 0.3,
   maxRadius: 1.2,

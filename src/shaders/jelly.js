@@ -45,9 +45,9 @@ export function makeJelly(material, { rim }) {
 // posición dentro de la pieza, porque el frente del pin es casi plano. `up` es
 // el eje que apunta hacia arriba en la geometría ('y', 'z' o '-z').
 export function makeGel(material, { light, deep, glow, box, up = 'y', bar = false }) {
-  if (WG) return material
   const center = box.getCenter(box.min.clone())
   const half = box.getSize(box.min.clone()).multiplyScalar(0.5)
+  if (WG) return gelWithNodes(material, { light, deep, glow, center, half, up, bar })
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uGelLight = { value: new Color(light) }
     shader.uniforms.uGelDeep = { value: new Color(deep) }
@@ -91,4 +91,31 @@ export function makeGel(material, { light, deep, glow, box, up = 'y', bar = fals
   }
   material.customProgramCacheKey = () => `gel-v6${up}${bar ? 'bar' : ''}`
   return material
+}
+
+// La misma gelatina escrita en TSL, para ?webgpu: mismas cuentas que el GLSL.
+function gelWithNodes(material, { light, deep, glow, center, half, up, bar }) {
+  const { positionLocal, normalView, positionViewDirection, vec2, vec3, color, abs, length, saturate, dot, smoothstep, mix } =
+    WG.TSL
+  const node = new WG.THREE.MeshPhysicalNodeMaterial()
+  ;['roughness', 'metalness', 'envMapIntensity', 'clearcoat', 'clearcoatRoughness', 'side'].forEach((key) => {
+    if (material[key] !== undefined) node[key] = material[key]
+  })
+  const p3 = positionLocal.sub(vec3(center.x, center.y, center.z)).div(vec3(half.x, half.y, half.z))
+  const vertical = up === 'y' ? p3.y : up === 'z' ? p3.z : p3.z.negate()
+  const q = vec2(p3.x, vertical)
+  const facing = saturate(dot(normalView, positionViewDirection))
+  let lightness = smoothstep(0.2, 1.0, abs(q.x)).oneMinus().mul(smoothstep(-1.0, 0.7, q.y)).mul(mix(0.55, 1.0, facing))
+  if (bar) lightness = smoothstep(-0.9, 0.95, q.y).mul(mix(0.75, 1.0, facing))
+  const gel = mix(color(new Color(deep)), color(new Color(light)), lightness)
+  let spot = smoothstep(0.0, 0.4, length(q.sub(vec2(-0.3, 0.5)).mul(vec2(1.0, 1.5)))).oneMinus()
+  if (bar) {
+    spot = smoothstep(0.25, 0.45, q.y)
+      .mul(smoothstep(0.7, 0.9, q.y).oneMinus())
+      .mul(smoothstep(0.75, 0.95, abs(q.x)).oneMinus())
+      .mul(0.35)
+  }
+  node.colorNode = gel.mul(0.3)
+  node.emissiveNode = gel.mul(0.7).add(color(new Color(glow)).mul(lightness.mul(0.12))).add(spot.mul(facing).mul(0.9))
+  return node
 }

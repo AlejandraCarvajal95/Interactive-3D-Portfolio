@@ -9,6 +9,7 @@ import {
   Vector2,
   Vector3,
 } from 'three'
+import { WG } from '../../../shaders/webgpu.js'
 import { readCssVar } from '../../../utils/cssVar.js'
 import { softShadowMaterial } from '../../../utils/softShadow.js'
 import Floating from '../../common/Floating/Floating.jsx'
@@ -36,6 +37,7 @@ const chrome = (color) =>
 // El tono depende de la altura del punto dentro del auto: `range` es la altura
 // mínima y máxima de la carrocería, medida desde el origen de cada pieza.
 const twoTonePaint = ({ top, bottom, stripe, range }) => {
+  if (WG) return twoToneWithNodes({ top, bottom, stripe, range })
   const material = new MeshPhysicalMaterial({
     color: new Color(top),
     metalness: 0.2,
@@ -75,6 +77,26 @@ const twoTonePaint = ({ top, bottom, stripe, range }) => {
   }
   material.customProgramCacheKey = () => 'car-two-tone'
   return material
+}
+
+// La misma pintura de dos tonos escrita en TSL, para ?webgpu.
+function twoToneWithNodes({ top, bottom, stripe, range }) {
+  const { positionLocal, modelWorldMatrix, vec4, color, smoothstep, mix } = WG.TSL
+  const node = new WG.THREE.MeshPhysicalNodeMaterial({
+    metalness: 0.2,
+    roughness: 0.12,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 0.6,
+  })
+  const world = modelWorldMatrix.mul(vec4(positionLocal, 1))
+  const origin = modelWorldMatrix.mul(vec4(0, 0, 0, 1))
+  const scale = modelWorldMatrix.mul(vec4(0, 1, 0, 0)).xyz.length()
+  const t = world.y.sub(origin.y).div(scale).sub(range.x).div(range.y - range.x) // 0 abajo, 1 arriba
+  const paint = mix(color(new Color(bottom)), color(new Color(top)), smoothstep(0.6, 0.64, t))
+  const band = smoothstep(0.56, 0.575, t).mul(smoothstep(0.61, 0.625, t).oneMinus())
+  node.colorNode = mix(paint, color(new Color(stripe)), band)
+  return node
 }
 
 // Vidrio de color, liso y con un poco de brillo propio para que se vea claro.
