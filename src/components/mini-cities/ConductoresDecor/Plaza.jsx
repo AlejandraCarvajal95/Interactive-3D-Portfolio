@@ -14,6 +14,7 @@ import {
   Vector3,
 } from 'three'
 import { GROUND_TOP, PAD_RADIUS, PLANTERS, PLAZA } from '../../../data/conductoresDecor.js'
+import { clipToDome } from '../../../utils/clipToDome.js'
 import { readCssVar } from '../../../utils/cssVar.js'
 
 // Plaza Frutiger Aero dentro del domo de App Conductores: terraza blanca
@@ -108,7 +109,9 @@ function Plants() {
   return plants.map((object, i) => <primitive key={i} object={object} />)
 }
 
-export default function Plaza() {
+// pad: la base central con sus escalones; planters: las jardineras con
+// plantas (el domo de Conteo no lleva ninguna de las dos).
+export default function Plaza({ id, pad = true, planters = true }) {
   const m = useMemo(() => {
     const css = readCssVar
     return {
@@ -120,12 +123,13 @@ export default function Plaza() {
         clearcoat: 0.2,
         clearcoatRoughness: 0.4,
       }),
-      white: new MeshPhysicalMaterial({ color: css('--plaza-floor'), roughness: 0.35, clearcoat: 0.35 }),
+      // recortado al domo: las puntas de los arcos no se salen del vidrio
+      white: clipToDome(new MeshPhysicalMaterial({ color: css('--plaza-floor'), roughness: 0.35, clearcoat: 0.35 }), id),
       grass: new MeshStandardMaterial({ color: css('--plaza-grass'), roughness: 0.9 }),
       glowAqua: new MeshBasicMaterial({ color: css('--plaza-glow-aqua'), toneMapped: false }),
       glowLime: new MeshBasicMaterial({ color: css('--plaza-glow-lime'), toneMapped: false }),
     }
-  }, [])
+  }, [id])
 
   const planterShapes = useMemo(
     () => PLANTERS.arcs.map(([from, to]) => ringSector(PLANTERS.inner, PLANTERS.outer, from, to)),
@@ -144,6 +148,8 @@ export default function Plaza() {
       </mesh>
 
       {/* Base del auto: dos escalones bajos y la base con aros aqua y lima */}
+      {pad && (
+      <>
       {PLAZA.steps.map(([radius, height]) => (
         <mesh key={radius} position={[0, T + height / 2, 0]} material={m.white} castShadow receiveShadow>
           <cylinderGeometry args={[radius, radius, height, 72]} />
@@ -158,9 +164,11 @@ export default function Plaza() {
       <mesh position={[0, T + 0.25, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.glowLime}>
         <torusGeometry args={[PAD_RADIUS + 0.02, 0.04, 6, 72]} />
       </mesh>
+      </>
+      )}
 
       {/* Jardineras curvas: borde blanco y pasto encima */}
-      {planterShapes.map((shape, i) => (
+      {planters && planterShapes.map((shape, i) => (
         <group key={i} rotation={[-Math.PI / 2, 0, 0]} position={[0, T, 0]}>
           <mesh material={m.white} castShadow receiveShadow>
             <extrudeGeometry
@@ -172,7 +180,7 @@ export default function Plaza() {
           </mesh>
         </group>
       ))}
-      <Plants />
+      {planters && <Plants />}
 
       {/* Dos arcos blancos detrás de los pedestales, de cara a la entrada */}
       {PLAZA.arches.map((z) => (

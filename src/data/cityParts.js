@@ -8,6 +8,7 @@
 // solid: true = el visitante choca con la pieza (ver CityColliders).
 import { CITY_PLATFORM_TOP as PLATFORM_TOP, CITY_SCALE, CONDUCTORES_RADIUS } from '../constants.js'
 import { DECOR_COLLIDERS, PAD_RADIUS, PLANTER_COLLIDERS } from './conductoresDecor.js'
+import { DOME_SITES } from './domeSites.js'
 
 const ZERO = [0, 0, 0]
 
@@ -460,16 +461,25 @@ const TRAFFIC = {
 
 // Domo vacío (los otros dos proyectos): la misma plaza, sin el auto ni las
 // piezas; solo se choca con las plantas de las jardineras.
-const EMPTY_DOME = {
+const domeWith = (projectId) => ({
   skip: CITY_PARTS.map(({ id }) => id),
-  parts: [{ ...CONDUCTORES.parts[0] }, ...PLANTER_COLLIDERS],
-}
+  parts: [
+    { ...CONDUCTORES.parts[0] },
+    ...(DOME_SITES[projectId].planters === false ? [] : PLANTER_COLLIDERS),
+    ...DOME_SITES[projectId].colliders.map((c) => ({
+      ...c,
+      rotation: ZERO,
+      solid: true,
+      hidden: true,
+    })),
+  ],
+})
 
 const CITY_EXTRAS = {
   // domos (uno por proyecto)
   'app-conductores': CONDUCTORES,
-  'collections-voice-agent': EMPTY_DOME,
-  'conteo-vehicular': EMPTY_DOME,
+  'collections-voice-agent': domeWith('collections-voice-agent'),
+  'conteo-vehicular': domeWith('conteo-vehicular'),
   // mini-ciudades decorativas: la ciudad base, la del micrófono y la del tráfico
   'city-voice': VOICE_AGENT,
   'city-conteo': TRAFFIC,
