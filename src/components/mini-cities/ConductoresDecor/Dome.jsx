@@ -1,21 +1,16 @@
 import { useMemo, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
-  DoubleSide,
   Color,
-  InstancedMesh,
-  MeshBasicMaterial,
   MeshPhysicalMaterial,
-  MeshStandardMaterial,
-  Object3D,
   Vector3,
 } from 'three'
 import { CITY_PLATFORM_TOP as T, CITY_SCALE } from '../../../constants.js'
-import { GROUND_TOP, PAD_RADIUS, PLATFORM_RADIUS } from '../../../data/conductoresDecor.js'
+import { PLATFORM_RADIUS } from '../../../data/conductoresDecor.js'
 import { readCssVar } from '../../../utils/cssVar.js'
-import { makeSway } from '../../../shaders/sway.js'
 import { domeClock, domeTimeUniform } from './domeClock.js'
 import DaySky from './DaySky.jsx'
+import Plaza from './Plaza.jsx'
 
 // Domo de la ciudad de App Conductores. Por fuera es vidrio esmerilado azul:
 // translúcido, difumina el auto y las piezas de adentro para que no compitan
@@ -27,47 +22,7 @@ import DaySky from './DaySky.jsx'
 // cámara adentro (desde afuera, detrás del vidrio, parpadeaba).
 
 const RADIUS = PLATFORM_RADIUS - 0.2 // radio del domo, en medidas de la ciudad
-const GRASS_TOP = GROUND_TOP
-const BLADES = 1400
 const HEIGHT_SCALE = 0.78 // el domo es más bajo que una media esfera
-
-// ---- Briznas de pasto (un InstancedMesh) ----
-
-// Azar con semilla: el pasto sale igual en cada carga.
-const seeded = (seed) => () => {
-  seed = (seed * 16807) % 2147483647
-  return (seed - 1) / 2147483646
-}
-
-function createBlades(color) {
-  // Las briznas se mecen con shaders/sway.js (GLSL, o TSL con ?webgpu). El
-  // cono va de -0.25 a 0.25 de alto: la mitad de abajo queda bajo el pasto.
-  const material = makeSway(new MeshStandardMaterial({ color, roughness: 0.6, side: DoubleSide }), {
-    minY: -0.25,
-    maxY: 0.25,
-    amplitude: 0.35,
-    speed: 1.6,
-    time: domeTimeUniform, // solo se mece dentro del domo
-  })
-  const mesh = new InstancedMesh(undefined, material, BLADES)
-  const random = seeded(7)
-  const dummy = new Object3D()
-  const inner = PAD_RADIUS + 0.6
-  const outer = RADIUS - 0.8
-  for (let i = 0; i < BLADES; i++) {
-    const angle = random() * Math.PI * 2
-    const r = Math.sqrt(inner * inner + random() * (outer * outer - inner * inner))
-    const size = 0.6 + random() * 0.8
-    dummy.position.set(Math.cos(angle) * r, GRASS_TOP, Math.sin(angle) * r)
-    dummy.rotation.set(0, random() * Math.PI, 0)
-    dummy.scale.set(size, size * (0.8 + random() * 0.7), size)
-    dummy.updateMatrix()
-    mesh.setMatrixAt(i, dummy.matrix)
-  }
-  mesh.frustumCulled = false
-  mesh.receiveShadow = true
-  return mesh
-}
 
 // ---- Vidrio esmerilado -----------------------------------------------------
 
@@ -161,10 +116,6 @@ export default function Dome() {
     const css = readCssVar
     return {
       shell: createFrosted(css('--dome-glass-tint'), css('--dome-glass-rim')),
-      grass: new MeshStandardMaterial({ color: css('--dome-grass'), roughness: 0.9 }),
-      pad: new MeshPhysicalMaterial({ color: css('--dome-pad'), roughness: 0.12, clearcoat: 1 }),
-      padRing: new MeshBasicMaterial({ color: css('--dome-pad-ring'), toneMapped: false }),
-      blades: createBlades(css('--dome-blade')),
     }
   }, [])
 
@@ -174,22 +125,7 @@ export default function Dome() {
       <DaySky />
 
       <Shell center={center} material={m.shell} />
-      {/* Pasto: el disco y las briznas */}
-      <mesh position={[0, GRASS_TOP, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.grass} receiveShadow>
-        <circleGeometry args={[RADIUS + 0.15, 64]} />
-      </mesh>
-      <primitive object={m.blades}>
-        <coneGeometry attach="geometry" args={[0.06, 0.5, 3]} />
-      </primitive>
-
-      {/* Base del auto: perla con un aro cian */}
-      <mesh position={[0, GRASS_TOP + 0.2, 0]} material={m.pad} castShadow receiveShadow>
-        <cylinderGeometry args={[PAD_RADIUS, PAD_RADIUS + 0.2, 0.4, 56]} />
-      </mesh>
-      <mesh position={[0, GRASS_TOP + 0.42, 0]} rotation={[Math.PI / 2, 0, 0]} material={m.padRing}>
-        <torusGeometry args={[PAD_RADIUS - 0.25, 0.05, 6, 64]} />
-      </mesh>
-
+      <Plaza />
     </group>
   )
 }

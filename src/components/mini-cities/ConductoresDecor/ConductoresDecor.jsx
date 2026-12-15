@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Billboard, RoundedBox, useGLTF } from '@react-three/drei'
-import { Box3, DoubleSide, Group, Matrix4, MeshBasicMaterial, MeshPhysicalMaterial, Vector3 } from 'three'
+import { Box3, Group, Matrix4, MeshBasicMaterial, MeshPhysicalMaterial, Vector3 } from 'three'
 import {
   DECOR,
   GROUND_TOP,
@@ -9,7 +9,7 @@ import {
   PEDESTAL_RADIUS,
 } from '../../../data/conductoresDecor.js'
 import { readCssVar } from '../../../utils/cssVar.js'
-import { makeJelly } from '../../../shaders/jelly.js'
+import { makeGel } from '../../../shaders/jelly.js'
 import Floating from '../../common/Floating/Floating.jsx'
 import { domeClock } from './domeClock.js'
 import Text from '../../common/SafeText/SafeText.jsx'
@@ -29,7 +29,6 @@ const FONT_FILE = '/fonts/poppins-600.woff'
 // mapa (maherqassem87, Sketchfab).
 const PHONE = { file: '/models/celular.glb', height: 4 }
 const PIN = { file: '/models/pin.glb', height: 3.4, thickness: 2.8 }
-const CORE_SCALE = 0.62 // tamaño del pin brillante de adentro
 
 // El celular viene inclinado. Estos ejes (sacados de la tapa del modelo) lo
 // enderezan: el largo de la tapa queda vertical y la pantalla mira hacia +Z.
@@ -73,26 +72,28 @@ const fitPhone = (scene) => {
 // Pin de mapa (modelo de maherqassem87, Sketchfab): viene de pie, de frente a
 // +Z y muy delgado; se engruesa (escala en Z) para que se vea macizo y se pinta
 // de verde gelatina.
-const fitPin = (scene, shell, coreMaterial) => {
+const fitPin = (scene, shell) => {
   const pin = scene.clone()
   pin.traverse((o) => {
     if (!o.isMesh) return
     o.material = shell
-    o.castShadow = false
+    o.castShadow = true
   })
-  // Gelatina: un pin más pequeño y brillante dentro del de vidrio verde, que
-  // da la sensación de profundidad sin pagar un material de transmisión.
-  const center = new Box3().setFromObject(pin).getCenter(new Vector3())
-  const core = scene.clone()
-  core.traverse((o) => {
-    if (o.isMesh) o.material = coreMaterial
-  })
-  core.scale.setScalar(CORE_SCALE)
-  core.position.copy(center).multiplyScalar(1 - CORE_SCALE)
   const thick = new Group()
-  thick.add(pin, core)
+  thick.add(pin)
   thick.scale.set(1, 1, PIN.thickness)
   return fitToHeight(thick, PIN.height)
+}
+
+// Caja de la geometría del pin, en sus propias medidas (para el degradado).
+const pinBox = (scene) => {
+  const box = new Box3()
+  scene.traverse((o) => {
+    if (!o.isMesh) return
+    o.geometry.computeBoundingBox()
+    box.union(o.geometry.boundingBox)
+  })
+  return box
 }
 
 // Hacia dónde girar algo en (x, z) para que su +Z mire al centro.
@@ -225,23 +226,16 @@ export default function ConductoresDecor() {
     const materials = {
       pearl: glossy('--decor-pearl-color', { roughness: 0.15 }),
       glassCap: glossy('--decor-glass-cap', { transparent: true, opacity: 0.55, roughness: 0.05 }),
-      pinShell: makeJelly(
-        glossy('--decor-pin-color', {
-          transparent: true,
-          opacity: 0.6,
-          roughness: 0.04,
-          metalness: 0,
-          clearcoatRoughness: 0.03,
-          ior: 1.45,
-          emissive: css('--decor-pin-color'),
-          emissiveIntensity: 0.3,
-          envMapIntensity: 2.4,
-          side: DoubleSide,
-          depthWrite: false,
-        }),
-        { rim: css('--decor-pin-rim') },
+      pinShell: makeGel(
+        glossy('--decor-pin-color', { roughness: 0.15, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.4 }),
+        {
+          light: css('--decor-pin-light'),
+          deep: css('--decor-pin-color'),
+          glow: css('--decor-pin-glow'),
+          box: pinBox(pinScene),
+          up: '-z', // en la geometría del pin, arriba es -Z
+        },
       ),
-      pinCore: glow('--decor-pin-core'),
       glossWhite: glossy('--decor-pearl-color', { roughness: 0.1 }),
       wheelAccent: glossy('--decor-wheel-accent', { roughness: 0.1, metalness: 0.3 }),
       routePink: glow('--decor-logo-color'),
@@ -252,7 +246,7 @@ export default function ConductoresDecor() {
     return {
       ...materials,
       phone: fitPhone(phoneScene),
-      pin: fitPin(pinScene, materials.pinShell, materials.pinCore),
+      pin: fitPin(pinScene, materials.pinShell),
     }
   }, [phoneScene, pinScene])
 

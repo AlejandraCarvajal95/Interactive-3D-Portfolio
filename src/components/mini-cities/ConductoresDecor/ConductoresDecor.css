@@ -3,9 +3,9 @@
   /* Piezas */
   --decor-pearl-color: #f8f9fa; /* pedestales y volante */
   --decor-glass-cap: #90e0ef; /* tapa de vidrio de los pedestales */
-  --decor-pin-color: #62f08f; /* pin de mapa: gelatina verde */
-  --decor-pin-rim: #9dffb8; /* borde que brilla del pin */
-  --decor-pin-core: #c9ff6e; /* pin brillante de adentro */
+  --decor-pin-color: #1f7a0c; /* pin de mapa: verde profundo de los bordes */
+  --decor-pin-light: #a8e81e; /* pin: lima claro del frente */
+  --decor-pin-glow: #8fe31c; /* pin: luz interior del gel */
   --decor-wheel-accent: #4cc9f0; /* rayos y marca del volante */
   --decor-logo-color: #f72585; /* logo "P" del volante */
   --decor-label-text: #2b193d; /* texto de las etiquetas */
@@ -15,8 +15,12 @@
   --dome-sky-horizon: #bfe8ff; /* cielo de adentro, en el horizonte */
   --dome-glass-tint: #d6f1ff; /* vidrio esmerilado: azul muy claro */
   --dome-glass-rim: #3ec3ff; /* tinte azul del vidrio y borde que brilla */
-  --dome-grass: #3aa852; /* pasto */
-  --dome-blade: #4cc25a; /* briznas de pasto */
-  --dome-pad: #f8f9fa; /* base del auto */
-  --dome-pad-ring: #00f5d4; /* aro de la base del auto */
+
+  /* Plaza (Plaza.jsx) */
+  --plaza-floor: #f8fafc; /* terraza blanca, escalones, jardineras y arcos */
+  --plaza-grass: #65a30d; /* pasto de las jardineras */
+  --plaza-water: #22d3ee; /* agua turquesa del borde */
+  --plaza-rail: #38bdf8; /* vidrio de la baranda */
+  --plaza-glow-aqua: #06b6d4; /* aro de la base del auto */
+  --plaza-glow-lime: #84cc16; /* segundo aro de la base del auto */
 }

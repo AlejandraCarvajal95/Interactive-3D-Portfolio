@@ -36,3 +36,54 @@ export function makeJelly(material, { rim }) {
   material.customProgramCacheKey = () => 'jelly-v1'
   return material
 }
+
+// Gel brillante estilo ícono de los 2000 (como los muñequitos del Messenger):
+// verde lima claro arriba y al centro, verde profundo hacia los bordes y abajo,
+// un brillo blanco marcado arriba a la izquierda y una luz interior suave.
+// Opaco: el "vidrio" lo hacen el degradado y el brillo, no la transparencia.
+// `box` es la caja de la geometría (Box3): el degradado se calcula con la
+// posición dentro de la pieza, porque el frente del pin es casi plano. `up` es
+// el eje que apunta hacia arriba en la geometría ('y', 'z' o '-z').
+export function makeGel(material, { light, deep, glow, box, up = 'y' }) {
+  if (WG) return material
+  const center = box.getCenter(box.min.clone())
+  const half = box.getSize(box.min.clone()).multiplyScalar(0.5)
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uGelLight = { value: new Color(light) }
+    shader.uniforms.uGelDeep = { value: new Color(deep) }
+    shader.uniforms.uGelGlow = { value: new Color(glow) }
+    shader.uniforms.uGelCenter = { value: center }
+    shader.uniforms.uGelHalf = { value: half }
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vGelP;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGelP = position;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform vec3 uGelLight;\nuniform vec3 uGelDeep;\nuniform vec3 uGelGlow;\nuniform vec3 uGelCenter;\nuniform vec3 uGelHalf;\nvarying vec3 vGelP;',
+      )
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+  {
+    vec3 p3 = (vGelP - uGelCenter) / uGelHalf; // -1..1 dentro de la pieza
+    vec2 q = vec2(p3.x, ${up.startsWith('-') ? '-' : ''}p3.${up.replace('-', '')}); // (horizontal, vertical)
+    vec3 n = normalize(normal);
+    float facing = saturate(dot(n, normalize(vViewPosition)));
+    // claro arriba y al centro; profundo hacia los lados, abajo y en el canto
+    float lightness = (1.0 - smoothstep(0.2, 1.0, abs(q.x))) * smoothstep(-1.0, 0.7, q.y);
+    lightness *= mix(0.55, 1.0, facing);
+    vec3 gel = mix(uGelDeep, uGelLight, lightness);
+    // el color sale sobre todo del gel (luz propia) y poco de la luz de la
+    // escena: así no se lava y queda verde intenso, como el ícono
+    diffuseColor.rgb = gel * 0.3;
+    totalEmissiveRadiance += gel * 0.7 + uGelGlow * 0.12 * lightness;
+    // brillo blanco arriba a la izquierda
+    float spot = 1.0 - smoothstep(0.0, 0.4, length((q - vec2(-0.3, 0.5)) * vec2(1.0, 1.5)));
+    totalEmissiveRadiance += vec3(1.0) * spot * 0.9 * facing;
+  }`,
+      )
+  }
+  material.customProgramCacheKey = () => `gel-v5${up}`
+  return material
+}
