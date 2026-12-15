@@ -1,3 +1,6 @@
 :root {
-  --frame-text-color: #2a1a5e;
+  --frame-text-color: #2a1a5e; /* título */
+  --frame-text-soft: #3d2b78; /* descripción */
+  --frame-accent: #ff44cc; /* línea, tecnologías y botón */
+  --frame-button-text: #ffffff;
 }

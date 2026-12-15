@@ -14,7 +14,7 @@ import './SunLight.css'
 // inclina hacia abajo, hacia las ciudades: así les da de lleno, deja un brillo
 // sobre la carretera y las sombras caen sobre el agua hacia quien mira.
 // Más baja = sombras más largas; más alta = más cortas y bajo cada objeto.
-const SUN_TARGET = [0, 0, -30]
+const SUN_TARGET = [0, 0, -40]
 const SUN_DISTANCE = 90
 const SUN_ELEVATION = 20 // grados sobre el horizonte
 const elevation = (SUN_ELEVATION * Math.PI) / 180
@@ -26,8 +26,8 @@ const SUN_POSITION = [
 
 // Zona (en unidades de la escena) donde se calculan las sombras: media anchura
 // y media altura vistas desde la luz. Lo que quede fuera no proyecta sombra.
-const SHADOW_HALF_WIDTH = 24
-const SHADOW_HALF_HEIGHT = 20
+const SHADOW_HALF_WIDTH = 34
+const SHADOW_HALF_HEIGHT = 26
 const SHADOW_FAR = 200
 const SHADOW_MAP_SIZE = 2048
 // Qué tan difuso es el borde de la sombra: 1 = bordes duros, más = más suave.

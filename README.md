@@ -79,13 +79,13 @@ Los colores se definen como variables en el CSS de cada componente y se leen con
 
 ## Modos de revisión
 
-Se activan con banderas en la URL y se pueden combinar (por ejemplo `/?stats&physics`):
+Se activan con banderas en la URL:
 
 | Bandera | Qué hace |
 |---|---|
 | `?debug` | Cámara libre y helpers de la luz |
 | `?stats` | Panel de FPS |
-| `?physics` | Muestra los colliders de la física |
+| `?webgpu` | Usa el renderizador WebGPU y los shaders en TSL (si el navegador no lo permite, sigue con WebGL) |
 
 ## Ramas y despliegue
 

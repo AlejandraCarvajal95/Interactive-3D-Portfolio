@@ -4,7 +4,7 @@ import { readCssVar } from '../../../utils/cssVar.js'
 import './ShadowCatcher.css'
 
 // Zona que cubre la capa: la misma donde la luz calcula sombras (ver SunLight).
-const WIDTH = 60
+const WIDTH = 80
 const LENGTH = 100
 const CENTER_Z = NAV_MIN_Z / 2 + 10
 

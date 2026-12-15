@@ -2,6 +2,7 @@ const GEOMETRIES = {
   sphere: <sphereGeometry args={[1, 32, 32]} />,
   cylinder: <cylinderGeometry args={[1, 1, 2, 32]} />,
   box: <boxGeometry args={[2, 2, 2]} />,
+  cone: <coneGeometry args={[1, 2, 32]} />,
 }
 
 export default function Primitive({

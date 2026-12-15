@@ -1,0 +1,22 @@
+/* Colores de la ciudad de App Conductores (PLIS). */
+:root {
+  /* Piezas */
+  --decor-pearl-color: #f8f9fa; /* pedestales y volante */
+  --decor-glass-cap: #90e0ef; /* tapa de vidrio de los pedestales */
+  --decor-pin-color: #62f08f; /* pin de mapa: gelatina verde */
+  --decor-pin-rim: #9dffb8; /* borde que brilla del pin */
+  --decor-pin-core: #c9ff6e; /* pin brillante de adentro */
+  --decor-wheel-accent: #4cc9f0; /* rayos y marca del volante */
+  --decor-logo-color: #f72585; /* logo "P" del volante */
+  --decor-label-text: #2b193d; /* texto de las etiquetas */
+
+  /* Domo (Dome.jsx) */
+  --dome-sky-top: #3a8dff; /* cielo de adentro, arriba */
+  --dome-sky-horizon: #bfe8ff; /* cielo de adentro, en el horizonte */
+  --dome-glass-tint: #d6f1ff; /* vidrio esmerilado: azul muy claro */
+  --dome-glass-rim: #3ec3ff; /* tinte azul del vidrio y borde que brilla */
+  --dome-grass: #3aa852; /* pasto */
+  --dome-blade: #4cc25a; /* briznas de pasto */
+  --dome-pad: #f8f9fa; /* base del auto */
+  --dome-pad-ring: #00f5d4; /* aro de la base del auto */
+}
