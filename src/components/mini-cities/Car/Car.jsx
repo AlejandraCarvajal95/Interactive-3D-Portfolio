@@ -10,6 +10,7 @@ import {
   Vector3,
 } from 'three'
 import { readCssVar } from '../../../utils/cssVar.js'
+import { softShadowMaterial } from '../../../utils/softShadow.js'
 import Floating from '../../common/Floating/Floating.jsx'
 import { domeClock, domeDelta } from '../ConductoresDecor/domeClock.js'
 import './Car.css'
@@ -149,22 +150,32 @@ export default function Car({ position }) {
   // Gira despacio sobre el pedestal, solo dentro del domo (domeClock); se
   // toca la referencia, sin setState.
   const turntable = useRef(null)
+  const shadow = useRef(null)
+  const shadowMaterial = useMemo(() => softShadowMaterial(readCssVar('--decor-shadow-color'), 0.6), [])
   useFrame((_, delta) => {
     turntable.current.rotation.y += domeDelta(delta) * SPIN_SPEED
+    // la sombra no flota con el auto, pero gira con él
+    shadow.current.rotation.z = turntable.current.rotation.y
   })
 
   const [x, y, z] = position
   return (
-    <Floating
-      position={[x, y + WHEEL_BOTTOM * MODEL_SCALE + 0.15, z]}
-      amplitude={0.08}
-      speed={0.9}
-      clock={domeClock}
-    >
-      <group ref={turntable}>
-        <primitive object={model} scale={MODEL_SCALE} />
-      </group>
-    </Floating>
+    <>
+      {/* sombra suave bajo el auto, alargada como el auto */}
+      <mesh ref={shadow} position={[x, y + 0.01, z]} rotation={[-Math.PI / 2, 0, 0]} material={shadowMaterial}>
+        <planeGeometry args={[5.6, 10.8]} />
+      </mesh>
+      <Floating
+        position={[x, y + WHEEL_BOTTOM * MODEL_SCALE + 0.15, z]}
+        amplitude={0.08}
+        speed={0.9}
+        clock={domeClock}
+      >
+        <group ref={turntable}>
+          <primitive object={model} scale={MODEL_SCALE} />
+        </group>
+      </Floating>
+    </>
   )
 }
 

@@ -1,13 +1,22 @@
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Billboard, RoundedBox, useGLTF } from '@react-three/drei'
-import { Box3, Group, Matrix4, MeshBasicMaterial, MeshPhysicalMaterial, Vector3 } from 'three'
+import { Billboard, useGLTF } from '@react-three/drei'
+import {
+  Box3,
+  CapsuleGeometry,
+  Group,
+  Matrix4,
+  MeshBasicMaterial,
+  MeshPhysicalMaterial,
+  Vector3,
+} from 'three'
 import {
   DECOR,
   GROUND_TOP,
   PEDESTAL_HEIGHT,
   PEDESTAL_RADIUS,
 } from '../../../data/conductoresDecor.js'
+import { softShadowMaterial } from '../../../utils/softShadow.js'
 import { readCssVar } from '../../../utils/cssVar.js'
 import { makeGel } from '../../../shaders/jelly.js'
 import Floating from '../../common/Floating/Floating.jsx'
@@ -127,16 +136,42 @@ function HoverScale({ children }) {
 
 // Luz que sale del piso: una mancha redonda aditiva apoyada sobre él.
 function Label({ text, m, position }) {
-  const width = text.length * 0.27 + 0.9
+  const length = text.length * 0.25 + 0.4 // largo del tramo recto de la barrita
+  // Barrita de gel aqua, como el ícono de burbuja de chat: cápsula redonda,
+  // aqua claro arriba y al centro, más profundo en los bordes y un brillo
+  // blanco arriba. Cada etiqueta tiene su propio material porque el degradado
+  // se calcula con el tamaño de la barrita.
+  const { geometry, material } = useMemo(() => {
+    const geo = new CapsuleGeometry(BAR_RADIUS, length, 8, 24)
+    geo.rotateZ(Math.PI / 2) // acostada
+    geo.computeBoundingBox()
+    const mat = makeGel(
+      // sin laca ni reflejo del cielo: eso dejaba manchas oscuras
+      new MeshPhysicalMaterial({ roughness: 0.35, envMapIntensity: 0.15 }),
+      { light: m.barLight, deep: m.barDeep, glow: m.barGlow, box: geo.boundingBox.clone(), up: 'y', bar: true },
+    )
+    return { geometry: geo, material: mat }
+  }, [length, m])
   return (
     <Billboard position={position}>
-      <RoundedBox args={[width, 0.75, 0.06]} radius={0.03} smoothness={2} material={m.labelPill} />
-      <Text font={FONT_FILE} fontSize={0.38} color={m.labelText} position={[0, 0, 0.05]} anchorX="center" anchorY="middle">
+      {/* aplanada al frente, para que se lea como botón */}
+      <mesh geometry={geometry} material={material} scale={[1, 1, 0.45]} />
+      <Text
+        font={FONT_FILE}
+        fontSize={0.36}
+        color="#ffffff"
+        outlineWidth={0.03}
+        outlineColor={m.barText}
+        position={[0, -0.01, BAR_RADIUS * 0.45 + 0.02]}
+        anchorX="center"
+        anchorY="middle"
+      >
         {text}
       </Text>
     </Billboard>
   )
 }
+const BAR_RADIUS = 0.4
 
 // Pedestal perla bajo con una tapa de vidrio aqua; encima flota la pieza,
 // con su etiqueta. Al pasar el mouse la pieza crece un poco.
@@ -145,6 +180,9 @@ function Pedestal({ spot, m, labelHeight, phase, children, extra }) {
   const top = PEDESTAL_HEIGHT
   return (
     <group position={[x, GROUND_TOP, z]}>
+      <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} material={m.groundShadow}>
+        <planeGeometry args={[PEDESTAL_RADIUS * 3.2, PEDESTAL_RADIUS * 3.2]} />
+      </mesh>
       <mesh position={[0, top / 2, 0]} material={m.pearl} castShadow receiveShadow>
         <cylinderGeometry args={[PEDESTAL_RADIUS * 0.9, PEDESTAL_RADIUS, top, 40]} />
       </mesh>
@@ -246,8 +284,11 @@ export default function ConductoresDecor() {
       // centro y rayos del volante: metal plateado cepillado
       silver: glossy('--decor-wheel-silver', { metalness: 0.85, roughness: 0.2 }),
       logoText: css('--decor-wheel-grip'),
-      labelPill: new MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.85, roughness: 0.3 }),
-      labelText: css('--decor-label-text'),
+      groundShadow: softShadowMaterial(css('--decor-shadow-color'), 0.42),
+      barLight: css('--decor-bar-light'),
+      barDeep: css('--decor-bar-deep'),
+      barGlow: css('--decor-bar-glow'),
+      barText: css('--decor-bar-text'),
       pinRipple: css('--decor-pin-color'),
     }
     return {
