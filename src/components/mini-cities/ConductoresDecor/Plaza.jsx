@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import { makeSway } from '../../../shaders/sway.js'
+import { WG } from '../../../shaders/webgpu.js'
 import { useGLTF } from '@react-three/drei'
 import {
   Box3,
@@ -61,12 +63,18 @@ function ringSector(inner, outer, from, to) {
 // Una copia ajustada de cada material de planta, compartida por todas las
 // plantas de todos los domos (antes cada planta tenía la suya).
 const PLANT_MATERIALS = new Map()
-const plantMaterial = (source) => {
+const plantMaterial = (source, geometry) => {
   if (!PLANT_MATERIALS.has(source)) {
-    const material = source.clone()
+    let material = source.clone()
     material.side = DoubleSide
     material.alphaTest = 0.4 // hojas recortadas, sin bordes transparentes que parpadeen
     material.transparent = false
+    // Con ?webgpu las hojas se mecen con un shader TSL (tema de la semana 14).
+    if (WG) {
+      if (!geometry.boundingBox) geometry.computeBoundingBox()
+      const { min, max } = geometry.boundingBox
+      material = makeSway(material, { minY: min.y, maxY: max.y, amplitude: 0.05 })
+    }
     PLANT_MATERIALS.set(source, material)
   }
   return PLANT_MATERIALS.get(source)
@@ -78,7 +86,7 @@ function fitPlant(scene, height) {
   inner.traverse((o) => {
     if (o.isMesh) {
       o.castShadow = true
-      o.material = plantMaterial(o.material)
+      o.material = plantMaterial(o.material, o.geometry)
     }
   })
   const box = new Box3().setFromObject(inner)
