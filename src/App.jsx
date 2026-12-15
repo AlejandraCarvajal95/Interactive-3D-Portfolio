@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { KeyboardControls, Stats } from '@react-three/drei'
 import DebugControls from './components/common/DebugControls/DebugControls.jsx'
-import MatcapBeads from './components/decor/MatcapBeads/MatcapBeads.jsx'
 import PortfolioTitle from './components/decor/PortfolioTitle/PortfolioTitle.jsx'
 import Fog from './components/environment/Fog/Fog.jsx'
 import Road from './components/environment/Road/Road.jsx'
@@ -94,7 +93,6 @@ export default function App() {
           <Suspense fallback={null}>
             <GlassFrames activeId={activeId} onToggle={handleToggle} />
             <GlassBubbles />
-            <MatcapBeads />
             <PortfolioTitle />
           </Suspense>
           {/* La física carga su motor (WebAssembly) de forma asíncrona. */}

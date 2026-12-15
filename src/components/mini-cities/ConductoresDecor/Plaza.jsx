@@ -109,7 +109,7 @@ export default function Plaza() {
         clearcoat: 0.2,
         clearcoatRoughness: 0.4,
       }),
-      white: new MeshPhysicalMaterial({ color: css('--plaza-floor'), roughness: 0.2, clearcoat: 0.8 }),
+      white: new MeshPhysicalMaterial({ color: css('--plaza-floor'), roughness: 0.35, clearcoat: 0.35 }),
       grass: new MeshStandardMaterial({ color: css('--plaza-grass'), roughness: 0.9 }),
       glowAqua: new MeshBasicMaterial({ color: css('--plaza-glow-aqua'), toneMapped: false }),
       glowLime: new MeshBasicMaterial({ color: css('--plaza-glow-lime'), toneMapped: false }),

@@ -1,14 +1,18 @@
 /* Colores de la ciudad de App Conductores (PLIS). */
 :root {
   /* Piezas */
-  --decor-pearl-color: #f8f9fa; /* pedestales y volante */
+  --decor-shadow-color: #3b4252; /* sombras suaves bajo el auto y los pedestales */
+  --decor-pearl-color: #ece8e2; /* pedestales y volante */
   --decor-glass-cap: #90e0ef; /* tapa de vidrio de los pedestales */
   --decor-pin-color: #1f7a0c; /* pin de mapa: verde profundo de los bordes */
   --decor-pin-light: #a8e81e; /* pin: lima claro del frente */
   --decor-pin-glow: #8fe31c; /* pin: luz interior del gel */
   --decor-wheel-grip: #84cc16; /* agarres de acrílico lima y "P" del volante */
   --decor-wheel-silver: #c9d3db; /* rayos y centro plateados del volante */
-  --decor-label-text: #2b193d; /* texto de las etiquetas */
+  --decor-bar-light: #5ccdf0; /* barritas de las etiquetas: aqua claro arriba */
+  --decor-bar-deep: #0a78ad; /* aqua profundo en los bordes */
+  --decor-bar-glow: #7fe3ff; /* luz interior del gel */
+  --decor-bar-text: #064d70; /* borde del texto blanco, para que se lea */
 
   /* Domo (Dome.jsx) */
   --dome-sky-top: #3a8dff; /* cielo de adentro, arriba */
@@ -17,7 +21,7 @@
   --dome-glass-rim: #3ec3ff; /* tinte azul del vidrio y borde que brilla */
 
   /* Plaza (Plaza.jsx) */
-  --plaza-floor: #f8fafc; /* blanco: escalones, jardineras y arcos */
+  --plaza-floor: #ece8e2; /* perla cálido: escalones, jardineras y arcos */
   --plaza-tile: #c9ced6; /* piso de la terraza: gris perla cálido, mate */
   --plaza-grass: #65a30d; /* pasto de las jardineras */
   --plaza-glow-aqua: #06b6d4; /* aro de la base del auto */

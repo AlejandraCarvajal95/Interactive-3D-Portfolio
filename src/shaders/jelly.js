@@ -44,7 +44,7 @@ export function makeJelly(material, { rim }) {
 // `box` es la caja de la geometría (Box3): el degradado se calcula con la
 // posición dentro de la pieza, porque el frente del pin es casi plano. `up` es
 // el eje que apunta hacia arriba en la geometría ('y', 'z' o '-z').
-export function makeGel(material, { light, deep, glow, box, up = 'y' }) {
+export function makeGel(material, { light, deep, glow, box, up = 'y', bar = false }) {
   if (WG) return material
   const center = box.getCenter(box.min.clone())
   const half = box.getSize(box.min.clone()).multiplyScalar(0.5)
@@ -73,6 +73,8 @@ export function makeGel(material, { light, deep, glow, box, up = 'y' }) {
     // claro arriba y al centro; profundo hacia los lados, abajo y en el canto
     float lightness = (1.0 - smoothstep(0.2, 1.0, abs(q.x))) * smoothstep(-1.0, 0.7, q.y);
     lightness *= mix(0.55, 1.0, facing);
+    ${bar ? `// barrita: degradado solo de arriba a abajo (sin oscurecer las puntas)
+    lightness = smoothstep(-0.9, 0.95, q.y) * mix(0.75, 1.0, facing);` : ''}
     vec3 gel = mix(uGelDeep, uGelLight, lightness);
     // el color sale sobre todo del gel (luz propia) y poco de la luz de la
     // escena: así no se lava y queda verde intenso, como el ícono
@@ -80,10 +82,13 @@ export function makeGel(material, { light, deep, glow, box, up = 'y' }) {
     totalEmissiveRadiance += gel * 0.7 + uGelGlow * 0.12 * lightness;
     // brillo blanco arriba a la izquierda
     float spot = 1.0 - smoothstep(0.0, 0.4, length((q - vec2(-0.3, 0.5)) * vec2(1.0, 1.5)));
+    ${bar ? `// barrita: franja de brillo a lo largo de la mitad de arriba, como un botón
+    spot = smoothstep(0.25, 0.45, q.y) * (1.0 - smoothstep(0.7, 0.9, q.y)) * (1.0 - smoothstep(0.75, 0.95, abs(q.x)));
+    spot *= 0.35;` : ''}
     totalEmissiveRadiance += vec3(1.0) * spot * 0.9 * facing;
   }`,
       )
   }
-  material.customProgramCacheKey = () => `gel-v5${up}`
+  material.customProgramCacheKey = () => `gel-v6${up}${bar ? 'bar' : ''}`
   return material
 }

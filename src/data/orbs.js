@@ -1,4 +1,4 @@
-// Burbujas y cuentas decorativas alrededor de la carretera: [x, y, z, radio].
+// Burbujas decorativas alrededor de la carretera: [x, y, z, radio].
 // Se reparten con una semilla fija (siempre quedan en el mismo sitio), de varios
 // tamaños, bien separadas entre sí y evitando la carretera, las mini-ciudades,
 // los paneles de cristal y el título 3D.
@@ -54,7 +54,7 @@ function overlapsTitle(x, y, z, radius) {
   )
 }
 
-// `placed` guarda todo lo ya colocado (burbujas y cuentas) para mantener una
+// `placed` guarda todo lo ya colocado para mantener una
 // distancia mínima entre centros (`spacing`) y que no queden amontonadas.
 const placed = []
 
@@ -94,16 +94,9 @@ function scatter({ count, seed, minRadius, maxRadius, spacing }) {
 }
 
 export const ORBS = scatter({
-  count: 30,
+  count: 45,
   seed: 11,
-  minRadius: 0.12,
-  maxRadius: 0.8,
-  spacing: 5,
-})
-export const BEADS = scatter({
-  count: 10,
-  seed: 23,
-  minRadius: 0.08,
-  maxRadius: 0.16,
-  spacing: 4,
+  minRadius: 0.3,
+  maxRadius: 1.2,
+  spacing: 2.2, // más juntas que antes
 })
