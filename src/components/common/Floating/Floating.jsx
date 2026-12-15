@@ -19,16 +19,18 @@ export default function Floating({
   sway = 0, // cuánto se balancea de lado
   speed = 1,
   phase = 0, // desfase, para que no floten todos a la vez
+  clock = null, // reloj propio { inside, time }: si se da, solo se mueve con él
 }) {
   const ref = useRef(null)
   const swayPhase = useRef(phase)
 
   useFrame((state, delta) => {
     const group = ref.current
-    group.position.y =
-      position[1] + Math.sin(state.clock.elapsedTime * speed + phase) * amplitude
+    const time = clock ? clock.time : state.clock.elapsedTime
+    const step = clock && !clock.inside ? 0 : delta
+    group.position.y = position[1] + Math.sin(time * speed + phase) * amplitude
 
-    swayPhase.current += delta * speed * 0.7
+    swayPhase.current += step * speed * 0.7
     group.position.x = position[0] + Math.cos(swayPhase.current) * sway
   })
 

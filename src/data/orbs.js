@@ -3,7 +3,6 @@
 // tamaños, bien separadas entre sí y evitando la carretera, las mini-ciudades,
 // los paneles de cristal y el título 3D.
 import {
-  CITY_RADIUS,
   FRAME_HEIGHT,
   FRAME_WIDTH,
   FRAME_Y,
@@ -41,9 +40,9 @@ function overlapsPanel(x, y, z, radius) {
 
 function overlapsCity(x, y, z, radius) {
   return PROJECTS.some(
-    ({ position }) =>
+    ({ position, radius: cityRadius }) =>
       y < CITY_MAX_Y &&
-      Math.hypot(x - position[0], z - position[2]) < CITY_RADIUS + radius + 1,
+      Math.hypot(x - position[0], z - position[2]) < cityRadius + radius + 1,
   )
 }
 

@@ -6,7 +6,8 @@
 // color: 'platform' | 'building' | 'accent' | 'orb' | 'red' | 'yellow' | 'green'
 // (ver MiniCityBase.css)
 // solid: true = el visitante choca con la pieza (ver CityColliders).
-import { CITY_PLATFORM_TOP as PLATFORM_TOP } from '../constants.js'
+import { CITY_PLATFORM_TOP as PLATFORM_TOP, CITY_SCALE, CONDUCTORES_RADIUS } from '../constants.js'
+import { DECOR_COLLIDERS, PAD_RADIUS } from './conductoresDecor.js'
 
 const ZERO = [0, 0, 0]
 
@@ -137,19 +138,7 @@ export const CITY_PARTS = [
 // de la izquierda, cuya entrada queda hacia +X.
 const T = PLATFORM_TOP
 
-// App Conductores: un pin de mapa como torre central, monedas de la billetera,
-// un teléfono, dos faroles en la entrada y el lugar donde va estacionado el auto.
-const coins = (id, [x, z], radius, count) =>
-  Array.from({ length: count }, (_, i) => ({
-    id: `${id}-${i}`,
-    shape: 'cylinder',
-    color: i % 2 ? 'platform' : 'accent',
-    position: [x, T + 0.15 + i * 0.3, z],
-    rotation: ZERO,
-    scale: [radius, 0.15, radius],
-    solid: true,
-  }))
-
+// Farol de entrada: poste y bombilla.
 const lamp = (id, [x, z]) => [
   {
     id: `${id}-pole`,
@@ -169,99 +158,48 @@ const lamp = (id, [x, z]) => [
   },
 ]
 
-const PIN_HEAD_Y = 13 // sobre los edificios, para que se vea desde lejos
+// App Conductores: se quitaron los edificios de relleno. La plataforma es más
+// grande y queda vacía, con el auto sobre un pedestal en el centro (el modelo está en Car.jsx).
+const PLINTH_HEIGHT = 0.4
 
 const CONDUCTORES = {
-  // La torre central y la cúpula que taparía la entrada.
-  skip: ['landmark-base', 'landmark-column', 'landmark-top', 'dome-1'],
+  skip: CITY_PARTS.map(({ id }) => id),
   parts: [
-    // Pin de mapa: base, columna, cabeza redonda, punta (cono al revés) y un
-    // punto blanco hacia la entrada.
+    // Plataforma grande: el mismo disco, con más radio.
     {
-      id: 'pin-base',
+      id: 'platform',
       shape: 'cylinder',
       color: 'platform',
-      position: [0, T + 0.25, 0],
+      position: [0, T / 2, 0],
       rotation: ZERO,
-      scale: [1.4, 0.25, 1.4],
-      solid: true,
+      scale: [CONDUCTORES_RADIUS / CITY_SCALE, T / 2, CONDUCTORES_RADIUS / CITY_SCALE],
+      hidden: true, // se dibuja en ConductoresDecor, con su material perla
     },
+    // Aro de acento en el piso, alrededor del pedestal.
     {
-      id: 'pin-column',
+      id: 'plinth-ring',
       shape: 'cylinder',
       color: 'accent',
-      position: [0, 5.85, 0],
+      position: [0, T + 0.02, 0],
       rotation: ZERO,
-      scale: [0.22, 5.05, 0.22],
-      solid: true,
+      scale: [4.2, 0.02, 4.2],
+      hidden: true,
     },
     {
-      id: 'pin-head',
-      shape: 'sphere',
-      color: 'accent',
-      position: [0, PIN_HEAD_Y, 0],
-      rotation: ZERO,
-      scale: [1.3, 1.3, 1.3],
-    },
-    {
-      id: 'pin-tip',
-      shape: 'cone',
-      color: 'accent',
-      position: [0, PIN_HEAD_Y - 0.9, 0],
-      rotation: [Math.PI, 0, 0],
-      scale: [1.2, 1.2, 1.2],
-    },
-    {
-      id: 'pin-dot',
-      shape: 'sphere',
-      color: 'orb',
-      position: [0.8, PIN_HEAD_Y, 0],
-      rotation: ZERO,
-      scale: [0.55, 0.55, 0.55],
-    },
-    // Billetera: dos pilas de monedas de distinto tamaño.
-    ...coins('coins-a', [7, -3], 0.8, 5),
-    ...coins('coins-b', [7.8, -4.6], 0.55, 3),
-    // Teléfono: cuerpo oscuro y pantalla de acento, de cara a la entrada.
-    {
-      id: 'phone-body',
-      shape: 'box',
+      id: 'plinth',
+      shape: 'cylinder',
       color: 'platform',
-      position: [-7, T + 1.7, 0.5],
+      position: [0, T + PLINTH_HEIGHT / 2, 0],
       rotation: ZERO,
-      scale: [0.15, 1.7, 0.8],
+      scale: [PAD_RADIUS, PLINTH_HEIGHT / 2, PAD_RADIUS],
       solid: true,
+      hidden: true,
     },
-    {
-      id: 'phone-screen',
-      shape: 'box',
-      color: 'accent',
-      position: [-6.84, T + 1.7, 0.5],
-      rotation: ZERO,
-      scale: [0.02, 1.5, 0.65],
-    },
-    // Faroles a los lados de la entrada.
-    ...lamp('lamp-a', [8.6, 2.5]),
-    ...lamp('lamp-b', [8.6, -2.5]),
-    // Estacionamiento del auto: una marca de acento con un fondo oscuro encima.
-    {
-      id: 'parking-line',
-      shape: 'box',
-      color: 'accent',
-      position: [5.6, T + 0.02, 0.4],
-      rotation: ZERO,
-      scale: [2, 0.02, 1.15],
-    },
-    {
-      id: 'parking-floor',
-      shape: 'box',
-      color: 'platform',
-      position: [5.6, T + 0.04, 0.4],
-      rotation: ZERO,
-      scale: [1.9, 0.02, 1.05],
-    },
+    ...DECOR_COLLIDERS,
   ],
 }
+
+export const CONDUCTORES_PLINTH_TOP = T + PLINTH_HEIGHT
 
 // Collections Voice Agent (a la derecha: su entrada queda hacia -X): un micrófono
 // como torre central, un edificio de banco, burbujas de voz y dos faroles.

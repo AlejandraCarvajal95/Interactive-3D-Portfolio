@@ -2,13 +2,17 @@
 // cristal y su sensor de estación; todos leen la posición de aquí.
 //
 // side: 'left' | 'right' (lado de la carretera)
+// radius: radio de la plataforma (opcional).
 // z: distancia a lo largo de la carretera (negativo = hacia el fondo)
 // description: texto provisional, se completa en el Sprint 3.
 // stack: tecnologías principales (etiquetas de la tarjeta; opcional).
 // repo: enlace al repositorio en GitHub (null = la tarjeta no muestra el botón).
 import {
-  CITY_X,
+  CITY_RADIUS,
   CITY_Y,
+  CONDUCTORES_RADIUS,
+  ROAD_WIDTH,
+  WALKWAY_LENGTH,
   FRAME_TURN,
   FRAME_X,
   FRAME_Y,
@@ -20,7 +24,11 @@ const PROJECT_LIST = [
     id: 'app-conductores',
     name: 'App Conductores',
     side: 'left',
-    z: -16,
+    z: -18,
+    radius: CONDUCTORES_RADIUS, // radio de su plataforma (si no se dice, CITY_RADIUS)
+    // El panel va un poco más hacia afuera de la carretera, para no tapar la
+    // isla desde el inicio: [hacia afuera, hacia el camino].
+    frameShift: [1.2, 0],
     accentVar: '--city-app-conductores-accent',
     description:
       'App móvil (Android/iOS) para los conductores de Plis, una plataforma de carpooling intermunicipal. Rutas en tiempo real con Google Maps, billetera digital con pagos por Wompi y registro con verificación de documentos. Hecha para un cliente real en un equipo de 3; lideré la app de conductores.',
@@ -57,21 +65,28 @@ export const sideSign = (side) => (side === 'left' ? -1 : 1)
 // El panel de cristal: al lado de su ciudad, corrido hacia quien viene por la
 // carretera y girado hacia ella (el de la izquierda hacia +X, el de la derecha
 // hacia -X).
-const framePose = (side, z) => {
+const framePose = (side, z, [out, back] = [0, 0]) => {
   const sign = sideSign(side)
   const turn = -sign * FRAME_TURN
-  const position = [sign * FRAME_X, FRAME_Y, z + FRAME_Z_OFFSET]
+  const position = [sign * (FRAME_X + out), FRAME_Y, z + FRAME_Z_OFFSET - back]
   // Hacia dónde mira el frente del panel (su +Z local, girado `turn` alrededor
   // de Y). La cámara se pone sobre esta línea para leerlo (ver Walker).
   const normal = [Math.sin(turn), 0, Math.cos(turn)]
   return { framePosition: position, frameRotation: [0, turn, 0], frameNormal: normal }
 }
 
-export const PROJECTS = PROJECT_LIST.map((project) => ({
-  ...project,
-  position: [sideSign(project.side) * CITY_X, CITY_Y, project.z],
-  ...framePose(project.side, project.z),
-}))
+// El camino va del borde de la carretera al borde de la plataforma, así que el
+// centro de la ciudad queda a un radio más allá.
+export const PROJECTS = PROJECT_LIST.map((project) => {
+  const radius = project.radius ?? CITY_RADIUS
+  const x = ROAD_WIDTH / 2 + WALKWAY_LENGTH + radius
+  return {
+    ...project,
+    radius,
+    position: [sideSign(project.side) * x, CITY_Y, project.z],
+    ...framePose(project.side, project.z, project.frameShift),
+  }
+})
 
 export const PROJECT_BY_ID = Object.fromEntries(
   PROJECTS.map((project) => [project.id, project]),

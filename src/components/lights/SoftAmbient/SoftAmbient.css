@@ -1,4 +1,5 @@
 :root {
-  --ambient-color: #c9b8ff;
-  --ambient-intensity: 0.2;
+  --ambient-sky-color: #e0f7fa; /* luz de cielo: limpia y clara */
+  --ambient-ground-color: #f3e5f5; /* luz que rebota del piso */
+  --ambient-intensity: 1;
 }
